@@ -1,9 +1,15 @@
 package routes
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/Zyprush18/Scorely/database"
 	"github.com/Zyprush18/Scorely/handlers/auth"
@@ -14,6 +20,7 @@ import (
 	"github.com/Zyprush18/Scorely/handlers/major"
 	"github.com/Zyprush18/Scorely/handlers/role"
 	"github.com/Zyprush18/Scorely/handlers/student"
+	studentexamhandler "github.com/Zyprush18/Scorely/handlers/studentexam"
 	"github.com/Zyprush18/Scorely/handlers/subject"
 	"github.com/Zyprush18/Scorely/handlers/teacher"
 	"github.com/Zyprush18/Scorely/handlers/user"
@@ -27,6 +34,7 @@ import (
 	"github.com/Zyprush18/Scorely/repository/repomajor"
 	"github.com/Zyprush18/Scorely/repository/reporole"
 	"github.com/Zyprush18/Scorely/repository/repostudent"
+	"github.com/Zyprush18/Scorely/repository/repostudentexam"
 	"github.com/Zyprush18/Scorely/repository/reposubject"
 	"github.com/Zyprush18/Scorely/repository/repoteacher"
 	"github.com/Zyprush18/Scorely/repository/repouser"
@@ -39,6 +47,7 @@ import (
 	"github.com/Zyprush18/Scorely/service/servicerole"
 	"github.com/Zyprush18/Scorely/service/servicestudent"
 	"github.com/Zyprush18/Scorely/service/serviceteacher"
+	"github.com/Zyprush18/Scorely/service/studentexam"
 	"github.com/Zyprush18/Scorely/service/subjectservice"
 	"github.com/Zyprush18/Scorely/service/userservice"
 	"github.com/redis/go-redis/v9"
@@ -58,7 +67,7 @@ func RunApp(redisClient *redis.Client) {
 	// daftar role
 	adm := "admin"
 	tch := "teacher"
-	// sdn := "student"
+	sdn := "student"
 
 	// login
 	authrepo := repoauth.ConnectDb(initDb)
@@ -72,7 +81,7 @@ func RunApp(redisClient *redis.Client) {
 	adminMux.HandleFunc("/api/register", handlerauth.Signup)
 
 	// route logout
-	adminMux.Handle("/api/logout", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerauth.Logout), adm, tch))
+	adminMux.Handle("/api/logout", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerauth.Logout), adm, tch, sdn))
 
 	// role
 	roleRepo := reporole.RolesMysql(initDb)
@@ -139,12 +148,16 @@ func RunApp(redisClient *redis.Client) {
 	servicestudent := servicestudent.NewServiceStudent(studentrepo)
 	handlerstudent := student.NewHandlerStudent(servicestudent, initlog)
 
-	// route student
+	// route student (admin)
 	adminMux.Handle("/api/student", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.GetAll), adm))
 	adminMux.Handle("/api/student/add", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.Create), adm))
 	adminMux.Handle("/api/student/{id}", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.Show), adm))
 	adminMux.Handle("/api/student/{id}/update", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.Update), adm))
 	adminMux.Handle("/api/student/{id}/delete", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.Delete), adm))
+
+	// route student profile (self)
+	adminMux.Handle("/api/me/profile", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.Profile), sdn))
+	adminMux.Handle("/api/me/profile/update", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerstudent.UpdateProfile), sdn))
 
 	// teacher
 	teacherrepo := repoteacher.ConnectDb(initDb)
@@ -192,10 +205,44 @@ func RunApp(redisClient *redis.Client) {
 	adminMux.Handle("/api/exam/{id_exam}/examquestion", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerexamquest.GetAll), adm, tch))
 	adminMux.Handle("/api/exam/{id_exam}/examquestion/add", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerexamquest.Create), adm, tch))
 	adminMux.Handle("/api/exam/{id_exam}/examquestion/{id}", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerexamquest.Show), adm, tch))
+	adminMux.Handle("/api/exam/{id_exam}/examquestion/{id}/update", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerexamquest.Update), adm, tch))
+	adminMux.Handle("/api/exam/{id_exam}/examquestion/{id}/delete", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerexamquest.Delete), adm, tch))
+
+	// student exam
+	studentExamRepo := repostudentexam.ConnectDb(initDb)
+	studentExamService := studentexam.ConnectRepo(studentExamRepo, examrepo)
+	handlerStudentExam := studentexamhandler.ConnectService(studentExamService, initlog)
+
+	adminMux.Handle("/api/me/exam", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.GetAll), sdn))
+	adminMux.Handle("/api/me/exam/{id}", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.Show), sdn))
+	adminMux.Handle("/api/me/exam/{id}/submit", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.Submit), sdn))
+	adminMux.Handle("/api/me/exam/{id}/result", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.Result), sdn))
+	adminMux.Handle("/api/exam/{id}/results", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.ExamResults), adm, tch))
 
 	fmt.Println("🚀 running on: http://localhost:8000")
-	if err := http.ListenAndServe(":8000", middleware.Security(adminMux)); err != nil {
+	srv := &http.Server{
+		Addr:              ":8000",
+		Handler:           middleware.Security(middleware.Recover(adminMux)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			initlog.Logfile(err.Error())
+			log.Fatalln(err)
+		}
+	}()
+
+	<-ctx.Done()
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
 		initlog.Logfile(err.Error())
-		log.Fatalln(err)
 	}
 }

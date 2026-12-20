@@ -67,7 +67,7 @@ func (m *MysqlStruct) Update(ctx context.Context, id int, data *entity.Class) er
 }
 
 func (m *MysqlStruct) Delete(ctx context.Context, id int) error {
-	result := m.db.WithContext(ctx).Model(&entity.Class{}).Delete(id)
+	result := m.db.WithContext(ctx).Where("id_class = ?", id).Delete(&entity.Class{})
 	if result.Error != nil {
 		return result.Error
 	}

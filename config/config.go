@@ -9,7 +9,7 @@ import (
 
 
 func Configfunc()  {
-	rootpath,err := filepath.Abs("../")
+	rootpath,err := filepath.Abs("../Scorely")
 
 	if err != nil {
 		log.Println("Not Found File .Env")

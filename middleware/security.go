@@ -17,13 +17,16 @@ func Security(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Add("Vary", "Origin")
+		if r.Body != nil {
+			r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+		}
 
 		origin := r.Header.Get("Origin")
 		if origin != "" && origins[origin] {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
-			w.Header().Set("Access-Control-Expose-Headers", "X-New-Token")
+			w.Header().Set("Access-Control-Expose-Headers", "X-New-Token, X-New-Refresh-Token")
 		}
 
 		if r.Method == http.MethodOptions {

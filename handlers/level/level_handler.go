@@ -61,7 +61,7 @@ func (h *HandlerLevel) GetAll(w http.ResponseWriter, r *http.Request)  {
 		Http_code: helper.Success,
 		Message: "Success",
 		Data: resp,
-		Pagination: helper.Paginations(page,perpage,int(count)),
+		Pagination: helper.Paginations(page,perpage,int(count), r.URL.Path),
 	})
 }
 
@@ -194,6 +194,15 @@ func (h *HandlerLevel) Update(w http.ResponseWriter, r *http.Request)  {
 			Http_code: helper.BadRequest,
 			Message: "Body Request Is Missing",
 			Errors: "Bad Request",
+		})
+		return
+	}
+
+	if err := helper.ValidateForm(levelreq); err != nil {
+		helper.ReturnResponse(w, helper.Messages{
+			Http_code: helper.UnprocessbleEntity,
+			Message: "Failed Validation",
+			Errors:  err.Error(),
 		})
 		return
 	}

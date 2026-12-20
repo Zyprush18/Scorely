@@ -12,8 +12,11 @@ type StudentRepo interface {
 	GetAll(ctx context.Context, Search, Sort string, Page, Perpage int) ([]entity.Students, int64, error)
 	Create(ctx context.Context, data *entity.Students) error
 	Show(ctx context.Context, id int) (*entity.Students, error)
+	ShowByUserID(ctx context.Context, userID int) (*entity.Students, error)
 	Update(ctx context.Context, id int, data *entity.Students) error
+	UpdateByUserID(ctx context.Context, userID int, data *entity.Students) error
 	Delete(ctx context.Context, id int) error
+	ClassExists(ctx context.Context, id uint) (bool, error)
 }
 
 type MysqlStruct struct {
@@ -64,7 +67,7 @@ func (m *MysqlStruct) Update(ctx context.Context, id int, data *entity.Students)
 }
 
 func (m *MysqlStruct) Delete(ctx context.Context, id int) error {
-	result := m.db.WithContext(ctx).Model(&entity.Students{}).Delete(id)
+	result := m.db.WithContext(ctx).Where("id_student = ?", id).Delete(&entity.Students{})
 	if result.Error != nil {
 		return result.Error
 	}
@@ -72,4 +75,30 @@ func (m *MysqlStruct) Delete(ctx context.Context, id int) error {
 		return gorm.ErrRecordNotFound
 	}
 	return nil
+}
+func (m *MysqlStruct) ShowByUserID(ctx context.Context, userID int) (*entity.Students, error) {
+	var findstudent entity.Students
+	if err := m.db.WithContext(ctx).Model(&entity.Students{}).Preload("Class.Major").Preload("Class.Level").Where("user_id = ?", userID).First(&findstudent).Error; err != nil {
+		return nil, err
+	}
+	return &findstudent, nil
+}
+
+func (m *MysqlStruct) UpdateByUserID(ctx context.Context, userID int, data *entity.Students) error {
+	result := m.db.WithContext(ctx).Model(&entity.Students{}).Where("user_id = ?", userID).Updates(data)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
+func (m *MysqlStruct) ClassExists(ctx context.Context, id uint) (bool, error) {
+	var count int64
+	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Where("id_class = ?", id).Count(&count).Error; err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }

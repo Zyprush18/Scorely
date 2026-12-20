@@ -6,5 +6,5 @@ type Users struct {
 	IdUser   uint   `json:"id_user" `
 	Email    string `json:"email"`
 	RoleId   uint   `json:"role_id"`
-	Model helper.Models
+	Model helper.Models `gorm:"embedded"`
 }

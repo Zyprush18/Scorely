@@ -36,9 +36,14 @@ func (u *UserRepo) AllUser(ctx context.Context, search, sort string, page, perpa
 }
 
 func (u *UserRepo) CreateUser(ctx context.Context, data *request.User) error {
+	hash, err := helper.HashingPassword(data.Password)
+	if err != nil {
+		return err
+	}
+
 	ent := &entity.Users{
 		Email:    data.Email,
-		Password: helper.HashingPassword(data.Password),
+		Password: hash,
 		RoleId:   data.RoleId,
 		Model: helper.Models{
 			CreatedAt: time.Now().Local(),
@@ -64,9 +69,14 @@ func (u *UserRepo) ShowUser(ctx context.Context, id int) (*response.Users, error
 }
 
 func (u *UserRepo) UpdateUser(ctx context.Context, id int, data *request.User) error {
+	hash, err := helper.HashingPassword(data.Password)
+	if err != nil {
+		return err
+	}
+
 	ent := &entity.Users{
 		Email:    data.Email,
-		Password: helper.HashingPassword(data.Password),
+		Password: hash,
 		RoleId:   data.RoleId,
 		Model: helper.Models{
 			UpdatedAt: time.Now().Local(),

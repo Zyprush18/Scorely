@@ -14,14 +14,17 @@ type Exams struct {
 	EndLesson   string    `json:"end_lesson" gorm:"type:varchar(20)"`
 	// SubjectId   uint      `json:"subject_id"`
 	TeacherSubjectId uint `json:"teacher_subject_id"`
+	ClassId          uint `json:"class_id"`
 
 	// belongs to subjects table
 	TeacherSubject *TeacherSubjects `gorm:"foreignKey:TeacherSubjectId;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+	// belongs to class table
+	Class *Class `gorm:"foreignKey:ClassId;constraint:OnUpdate:CASCADE,OnDelete:SET NULL"`
 
 	// has many to exam question table
 	ExamQuestion []Exam_Questions `gorm:"foreignKey:ExamId;references:IdExam;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 	// has many to answer question table
 	AnswerQuestion []Answer_Questions `gorm:"foreignKey:ExamId;references:IdExam;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 
-	Model helper.Models
+	Model helper.Models `gorm:"embedded"`
 }

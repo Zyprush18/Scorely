@@ -2,6 +2,7 @@ package servicestudent
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/Zyprush18/Scorely/helper"
@@ -11,11 +12,15 @@ import (
 	"github.com/Zyprush18/Scorely/repository/repostudent"
 )
 
+var ErrClassNotFound = errors.New("class not found")
+
 type ServiceStudent interface {
 	GetAllStudent(ctx context.Context, Search, Sort string, Page, Perpage int) ([]response.Students, int64, error)
 	CreateStudent(ctx context.Context, data *request.Students) error
 	ShowStudent(ctx context.Context, id int) (*response.Students, error)
+	ShowProfile(ctx context.Context, userID int) (*response.Students, error)
 	UpdateStudent(ctx context.Context, id int, data *request.Students) error
+	UpdateProfile(ctx context.Context, userID int, data *request.Students) error
 	DeleteStudent(ctx context.Context, id int) error
 }
 
@@ -37,18 +42,14 @@ func (r *RepoStudent) GetAllStudent(ctx context.Context, Search, Sort string, Pa
 
 func (r *RepoStudent) CreateStudent(ctx context.Context, data *request.Students) error {
 	phone, _ := parseUint(data.Phone)
-	ent := &entity.Students{
-		Name:    data.Name,
-		Nisn:    data.Nisn,
-		Gender:  data.Gender,
-		Address: data.Address,
-		Phone:   phone,
-		UserId:  data.UserId,
-		ClassId: data.ClassId,
-		Model: helper.Models{
-			CreatedAt: time.Now(),
-		},
+	ok, err := r.repo.ClassExists(ctx, data.ClassId)
+	if err != nil {
+		return err
 	}
+	if !ok {
+		return ErrClassNotFound
+	}
+	ent := &entity.Students{Name: data.Name, Nisn: data.Nisn, Gender: data.Gender, Address: data.Address, Phone: phone, UserId: data.UserId, ClassId: data.ClassId, Model: helper.Models{CreatedAt: time.Now()}}
 	return r.repo.Create(ctx, ent)
 }
 
@@ -62,18 +63,14 @@ func (r *RepoStudent) ShowStudent(ctx context.Context, id int) (*response.Studen
 
 func (r *RepoStudent) UpdateStudent(ctx context.Context, id int, data *request.Students) error {
 	phone, _ := parseUint(data.Phone)
-	ent := &entity.Students{
-		Name:    data.Name,
-		Nisn:    data.Nisn,
-		Gender:  data.Gender,
-		Address: data.Address,
-		Phone:   phone,
-		UserId:  data.UserId,
-		ClassId: data.ClassId,
-		Model: helper.Models{
-			UpdatedAt: time.Now(),
-		},
+	ok, err := r.repo.ClassExists(ctx, data.ClassId)
+	if err != nil {
+		return err
 	}
+	if !ok {
+		return ErrClassNotFound
+	}
+	ent := &entity.Students{Name: data.Name, Nisn: data.Nisn, Gender: data.Gender, Address: data.Address, Phone: phone, UserId: data.UserId, ClassId: data.ClassId, Model: helper.Models{UpdatedAt: time.Now()}}
 	return r.repo.Update(ctx, id, ent)
 }
 
@@ -138,4 +135,18 @@ func mapStudentToResponse(v *entity.Students) *response.Students {
 		},
 		Model: v.Model,
 	}
+}
+func (r *RepoStudent) ShowProfile(ctx context.Context, userID int) (*response.Students, error) {
+	ent, err := r.repo.ShowByUserID(ctx, userID)
+	if err != nil { return nil, err }
+	return mapStudentToResponse(ent), nil
+}
+
+func (r *RepoStudent) UpdateProfile(ctx context.Context, userID int, data *request.Students) error {
+	phone, _ := parseUint(data.Phone)
+	ok, err := r.repo.ClassExists(ctx, data.ClassId)
+	if err != nil { return err }
+	if !ok { return ErrClassNotFound }
+	ent := &entity.Students{Name: data.Name, Nisn: data.Nisn, Gender: data.Gender, Address: data.Address, Phone: phone, ClassId: data.ClassId, Model: helper.Models{UpdatedAt: time.Now()}}
+	return r.repo.UpdateByUserID(ctx, userID, ent)
 }

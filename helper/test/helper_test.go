@@ -13,6 +13,7 @@ func TestValidate(t *testing.T) {
 	t.Run("Validation_success", func(t *testing.T) {
 		roleReq := &request.Roles{
 			NameRole: "Admin",
+			CodeRole: "admin",
 		}
 		err := helper.ValidateForm(roleReq)
 

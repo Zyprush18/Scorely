@@ -329,6 +329,8 @@ func TestUpdate(t *testing.T)  {
 			Name: "Failed: Not Found Data",
 			RequestUser: &request.User{
 				Email: "Adminnfound@gmail.com",
+				Password: "admin123",
+				RoleId: 1,
 			},
 			Id: 2,
 			Method: helper.Put,
@@ -342,6 +344,8 @@ func TestUpdate(t *testing.T)  {
 			Name: "Failed: Duplicate Data",
 			RequestUser: &request.User{
 				Email: "Admindup@gmail.com",
+				Password: "admin123",
+				RoleId: 1,
 			},
 			Id: 3,
 			Method: helper.Put,
@@ -358,6 +362,8 @@ func TestUpdate(t *testing.T)  {
 			Name: "Failed: Internal Server Error",
 			RequestUser: &request.User{
 				Email: "Adminerr@gmail.com",
+				Password: "admin123",
+				RoleId: 1,
 			},
 			Id: 9,
 			Method: helper.Put,
@@ -371,6 +377,8 @@ func TestUpdate(t *testing.T)  {
 			Name: "Success",
 			RequestUser: &request.User{
 				Email: "Admin@gmail.com",
+				Password: "admin123",
+				RoleId: 1,
 			},
 			Id: 1,
 			Method: helper.Put,

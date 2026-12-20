@@ -198,6 +198,7 @@ func TestHandlerCreate(t *testing.T) {
 			Name: "Failed Create Role (Duplicate Name Role)",
 			Request: &request.Roles{
 				NameRole: "Admin11",
+				CodeRole: "admin11",
 			},
 			Method: helper.Post,
 			Target: "/add/role",
@@ -217,6 +218,7 @@ func TestHandlerCreate(t *testing.T) {
 			Name: "Failed Create Role (Server Error)",
 			Request: &request.Roles{
 				NameRole: "Admin2",
+				CodeRole: "admin2",
 			},
 			Method: helper.Post,
 			Target: "/add/role",
@@ -236,6 +238,7 @@ func TestHandlerCreate(t *testing.T) {
 			Name: "Success Create Role",
 			Request: &request.Roles{
 				NameRole: "Admin",
+				CodeRole: "admin",
 			},
 			Method: helper.Post,
 			Target: "/add/role",
@@ -408,6 +411,7 @@ func TestHandlerUpdate(t *testing.T) {
 			Id:   5,
 			Request: &request.Roles{
 				NameRole: "Admin5",
+				CodeRole: "admin5",
 			},
 			Method: helper.Put,
 			Target: "/role/5/update",
@@ -425,6 +429,7 @@ func TestHandlerUpdate(t *testing.T) {
 			Id:   5,
 			Request: &request.Roles{
 				NameRole: "Admin5",
+				CodeRole: "admin5",
 			},
 			Method: helper.Put,
 			Target: "/role/5/update",
@@ -442,6 +447,7 @@ func TestHandlerUpdate(t *testing.T) {
 			Id:   1,
 			Request: &request.Roles{
 				NameRole: "Admin",
+				CodeRole: "admin",
 			},
 			Method: helper.Put,
 			Target: "/role/1/update",

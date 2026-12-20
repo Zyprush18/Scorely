@@ -66,7 +66,7 @@ func (u *UserMysql) Update(ctx context.Context, id int, data *entity.Users) erro
 }
 
 func (u *UserMysql) Delete(ctx context.Context, id int) error {
-	result := u.db.WithContext(ctx).Model(&entity.Users{}).Delete(id)
+	result := u.db.WithContext(ctx).Where("id_user = ?", id).Delete(&entity.Users{})
 	if result.Error != nil {
 		return result.Error
 	}

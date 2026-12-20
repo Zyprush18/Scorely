@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"net"
 	"net/http"
 	"os"
 	"reflect"
@@ -17,6 +18,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/go-sql-driver/mysql"
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 const (
@@ -51,7 +53,7 @@ const KeyTokenID ctxKey = "token_id"
 
 // struct message
 type Messages struct {
-	Http_code  int
+	Http_code  int    `json:"-"`
 	Message    string `json:"message,omitempty"`
 	Data       any    `json:"data,omitempty"`
 	Token      string `json:"token,omitempty"`
@@ -89,15 +91,15 @@ func NewLogger(pathfile string) Loggers {
 func (l Logger) Logfile(logs string) {
 	file, err := os.OpenFile(l.path, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0644)
 	if err != nil {
-		log.Fatalf("Failed Open file: %v", err)
+		log.Printf("Failed Open file: %v", err)
+		return
 	}
 
 	defer file.Close()
 
 	if _, err := file.WriteString(logs + "\n"); err != nil {
-		log.Fatalln("Failed to Add log")
+		log.Printf("Failed to Add log: %v", err)
 	}
-	fmt.Println("Success write log")
 }
 
 func ValidateForm(data interface{}) error {
@@ -125,6 +127,9 @@ func ValidateForm(data interface{}) error {
 }
 
 func IsDuplicateEntryError(err error) bool {
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return true
+	}
 	var mysqlErr *mysql.MySQLError
 	if errors.As(err, &mysqlErr) {
 		if mysqlErr.Number == 1062 {
@@ -134,7 +139,7 @@ func IsDuplicateEntryError(err error) bool {
 	return false
 }
 
-func QueryParam(r *http.Request, perpages int) (page, perpage int, sort, search string, err error) {
+func QueryParam(r *http.Request, defaultPerpage int) (page, perpage int, sort, search string, err error) {
 	search = r.URL.Query().Get("search")
 	p := r.URL.Query().Get("page")
 	page = 1
@@ -144,25 +149,55 @@ func QueryParam(r *http.Request, perpages int) (page, perpage int, sort, search 
 			return 0, 0, "", "", err
 		}
 	}
+	if page < 1 {
+		page = 1
+	}
+
+	perpage = defaultPerpage
+	if pp := r.URL.Query().Get("perpage"); pp != "" {
+		perpage, err = strconv.Atoi(pp)
+		if err != nil || perpage < 1 {
+			return 0, 0, "", "", errors.New("invalid perpage")
+		}
+		if perpage > 100 {
+			perpage = 100
+		}
+	}
 
 	sort = r.URL.Query().Get("sort")
 	if sort != "asc" && sort != "desc" {
 		sort = "asc"
 	}
 
-	return page, perpages, sort, search, nil
-
+	return page, perpage, sort, search, nil
 }
 
-func Paginations(page, perpage, count int) *Pag {
+func Paginations(page, perpage, count int, path string) *Pag {
 	var next int
 	prev := page - 1
 	if prev <= 0 {
 		prev = 0
 	}
 	totalpage := int(math.Ceil(float64(count) / float64(perpage)))
+	if totalpage < 1 {
+		totalpage = 1
+	}
 	if page < totalpage {
 		next = page + 1
+	}
+
+	base := "/role"
+	if path != "" {
+		base = path
+	}
+
+	prevURL := ""
+	if prev > 0 {
+		prevURL = fmt.Sprintf("%s?page=%d", base, prev)
+	}
+	nextURL := ""
+	if next > 0 {
+		nextURL = fmt.Sprintf("%s?page=%d", base, next)
 	}
 
 	return &Pag{
@@ -170,17 +205,17 @@ func Paginations(page, perpage, count int) *Pag {
 		TotalData: int(count),
 		PerPage:   int64(perpage),
 		Totalpage: totalpage,
-		Prev:      fmt.Sprintf("/role?page=%d", prev),
-		Next:      fmt.Sprintf("/role?page=%d", next),
+		Prev:      prevURL,
+		Next:      nextURL,
 	}
 }
 
-func HashingPassword(password string) string {
+func HashingPassword(password string) (string, error) {
 	passhash, err := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if err != nil {
-		Loggers.Logfile(Logger{}, err.Error())
+		return "", err
 	}
-	return string(passhash)
+	return string(passhash), nil
 }
 
 var ErrInvalidPassword = errors.New("invalid_pw")
@@ -192,6 +227,19 @@ func DecryptPassword(passhash, passreq string) error {
 	}
 
 	return nil
+}
+
+func ClientIP(r *http.Request) string {
+	if os.Getenv("TRUSTED_PROXY") == "true" {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			return strings.TrimSpace(strings.Split(xff, ",")[0])
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
 }
 
 func Ctxtimeout(ctx context.Context, duration time.Duration) (context.Context, context.CancelFunc) {

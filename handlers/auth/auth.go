@@ -55,7 +55,7 @@ func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := helper.Ctxtimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	token,err := h.servc.Loginuser(ctx, loginreq);
+	token,err := h.servc.Loginuser(ctx, loginreq, helper.ClientIP(r));
 	if  err != nil {
 		if errors.Is(err, helper.ErrTooManyAttempts) {
 			helper.ReturnResponse(w, helper.Messages{
@@ -143,7 +143,15 @@ func (h *HandlerAuth) Signup(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := helper.Ctxtimeout(r.Context(), 10*time.Second)
 	defer cancel()
 
-	if err := h.servc.Signup(ctx, register); err != nil {
+	if err := h.servc.Signup(ctx, register, helper.ClientIP(r)); err != nil {
+		if errors.Is(err, helper.ErrTooManyAttempts) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.TooManyRequests, Message: "Too Many Register Attempts", Errors: "Too Many Requests"})
+			return
+		}
+		if errors.Is(err, serviceauth.ErrClassNotFound) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: "class_id not found"})
+			return
+		}
 		if helper.IsDuplicateEntryError(err) {
 			helper.ReturnResponse(w, helper.Messages{
 				Http_code: helper.Conflict,

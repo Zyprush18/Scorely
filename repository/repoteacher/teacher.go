@@ -75,7 +75,7 @@ func (m *StructMysql) Update(ctx context.Context, id int, data *entity.Teachers)
 }
 
 func (m *StructMysql) Delete(ctx context.Context, id int) error {
-	result := m.db.WithContext(ctx).Model(&entity.Teachers{}).Delete(id)
+	result := m.db.WithContext(ctx).Where("id_teacher = ?", id).Delete(&entity.Teachers{})
 	if result.Error != nil {
 		return result.Error
 	}

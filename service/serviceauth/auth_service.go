@@ -2,6 +2,7 @@ package serviceauth
 
 import (
 	"context"
+	"errors"
 	"os"
 	"strconv"
 	"time"
@@ -14,13 +15,18 @@ import (
 )
 
 const (
-	loginMaxAttempts = 5
-	loginLockTTL     = 15 * time.Minute
+	loginMaxAttempts    = 5
+	loginLockTTL        = 15 * time.Minute
+	loginIPMaxAttempts  = 30
+	registerMaxAttempts = 10
+	registerLockTTL     = time.Hour
 )
 
+var ErrClassNotFound = errors.New("class not found")
+
 type AuthService interface {
-	Loginuser(ctx context.Context, data *request.Login) (string, error)
-	Signup(ctx context.Context, data *request.Register) error
+	Loginuser(ctx context.Context, data *request.Login, ip string) (string, error)
+	Signup(ctx context.Context, data *request.Register, ip string) error
 	Logout(ctx context.Context, userID int, tokenID string) error
 }
 
@@ -40,16 +46,33 @@ func ConnectRepo(rds *redis.Client, r repoauth.RepoAuth) AuthService {
 	}
 }
 
-func (s *ServiceRepoAuth) Loginuser(ctx context.Context, req *request.Login) (string, error) {
-	attemptKey := "login_attempt:" + req.Email
-	attempts, err := s.red.Incr(ctx, attemptKey).Result()
+func (s *ServiceRepoAuth) tooManyAttempts(ctx context.Context, key string, max int64, ttl time.Duration) (bool, error) {
+	if s.red == nil {
+		return false, nil
+	}
+	attempts, err := s.red.Incr(ctx, key).Result()
+	if err != nil {
+		return false, err
+	}
+	if attempts == 1 {
+		s.red.Expire(ctx, key, ttl)
+	}
+	return attempts > max, nil
+}
+
+func (s *ServiceRepoAuth) Loginuser(ctx context.Context, req *request.Login, ip string) (string, error) {
+	attemptKey := "login_attempt:" + ip + ":" + req.Email
+	blocked, err := s.tooManyAttempts(ctx, attemptKey, loginMaxAttempts, loginLockTTL)
 	if err != nil {
 		return "", err
 	}
-	if attempts == 1 {
-		s.red.Expire(ctx, attemptKey, loginLockTTL)
+	if !blocked {
+		blocked, err = s.tooManyAttempts(ctx, "login_ip:"+ip, loginIPMaxAttempts, loginLockTTL)
+		if err != nil {
+			return "", err
+		}
 	}
-	if attempts > loginMaxAttempts {
+	if blocked {
 		return "", helper.ErrTooManyAttempts
 	}
 
@@ -81,26 +104,55 @@ func (s *ServiceRepoAuth) Loginuser(ctx context.Context, req *request.Login) (st
 	return token, nil
 }
 
-func (s *ServiceRepoAuth) Signup(ctx context.Context, data *request.Register) error {
+func (s *ServiceRepoAuth) Signup(ctx context.Context, data *request.Register, ip string) error {
+	blocked, err := s.tooManyAttempts(ctx, "register_ip:"+ip, registerMaxAttempts, registerLockTTL)
+	if err != nil {
+		return err
+	}
+	if blocked {
+		return helper.ErrTooManyAttempts
+	}
+
+	ok, err := s.repo.ClassExists(ctx, data.ClassId)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ErrClassNotFound
+	}
+
 	role, err := s.repo.FindRoleByCode(ctx, "student")
 	if err != nil {
 		return err
 	}
 
-	ent := &entity.Users{
-		Email:    data.Email,
-		Password: helper.HashingPassword(data.Password),
-		RoleId:   role.IdRole,
-		Model: helper.Models{
-			CreatedAt: time.Now().Local(),
-		},
-	}
-
-	if err := s.repo.Register(ctx, ent); err != nil {
+	hash, err := helper.HashingPassword(data.Password)
+	if err != nil {
 		return err
 	}
 
-	return nil
+	phone, err := strconv.ParseUint(data.Phone, 10, 64)
+	if err != nil {
+		return errors.New("invalid phone")
+	}
+
+	user := &entity.Users{
+		Email:    data.Email,
+		Password: hash,
+		RoleId:   role.IdRole,
+		Model:    helper.Models{CreatedAt: time.Now().Local()},
+	}
+	student := &entity.Students{
+		Name:    data.Name,
+		Nisn:    data.Nisn,
+		Gender:  data.Gender,
+		Address: data.Address,
+		Phone:   uint(phone),
+		ClassId: data.ClassId,
+		Model:   helper.Models{CreatedAt: time.Now().Local()},
+	}
+
+	return s.repo.RegisterStudent(ctx, user, student)
 }
 
 func (s *ServiceRepoAuth) Logout(ctx context.Context, userID int, tokenID string) error {

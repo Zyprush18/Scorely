@@ -21,7 +21,7 @@ type Teachers struct {
 
 	// has many to subjects table (many to many with subjects table)
 	Subject []Subjects 
-	Model helper.Models
+	Model helper.Models `gorm:"embedded"`
 }
 
 func RespGetALl(data []entity.Teachers) (resp []Teachers) {

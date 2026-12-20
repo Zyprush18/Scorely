@@ -16,7 +16,7 @@ type Subjects struct {
 	// has many to exam table
 	// Exam []Exams 
 
-	Model helper.Models
+	Model helper.Models `gorm:"embedded"`
 }
 
 func Subjectsresp(data []entity.Subjects) (resp []Subjects)  {

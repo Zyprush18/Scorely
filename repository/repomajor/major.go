@@ -69,15 +69,12 @@ func (m *MysqlStruct) Updates(ctx context.Context, id int, data *request.Majors)
 }
 
 func (m *MysqlStruct) Deletes(ctx context.Context, id int) error {
-	result :=  m.db.Model(&entity.Majors{}).Delete(id)
-
+	result := m.db.WithContext(ctx).Where("id_major = ?", id).Delete(&entity.Majors{})
 	if result.Error != nil {
 		return result.Error
 	}
-
 	if result.RowsAffected == 0 {
-		return  gorm.ErrRecordNotFound
+		return gorm.ErrRecordNotFound
 	}
-
 	return nil
 }

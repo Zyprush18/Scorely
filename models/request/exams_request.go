@@ -7,9 +7,10 @@ type Exams struct {
 	Dates       string 	  `json:"date" validate:"required"`
 	StartLesson string 	  `json:"start_lesson" validate:"required"`
 	EndLesson   string 	  `json:"end_lesson" validate:"required"`
+	ClassId     uint      `json:"class_id" validate:"required"`
 	TeacherSubjectId uint `json:"teacher_subject_id"`
 	TeacherId *uint 	  `json:"teacher_id,omitempty" gorm:"-"`
 	SubjectId *uint 	  `json:"subject_id,omitempty" gorm:"-"`
 
-	Model helper.Models
+	Model helper.Models `gorm:"embedded"`
 }

@@ -29,16 +29,20 @@ func checkDBConn(conn string) (*gorm.DB, error) {
 	switch nameConn {
 	case "postgres" :
 		dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Shanghai",host,user,pass,namedb,port)
-		return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+		return gorm.Open(postgres.Open(dsn), gormConfig())
 	case "gauss":
 		dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Asia/Shanghai",host,user,pass,namedb,port)
-		return gorm.Open(gaussdb.Open(dsn), &gorm.Config{})
+		return gorm.Open(gaussdb.Open(dsn), gormConfig())
 	case "sqlite":
-		return gorm.Open(sqlite.Open(namedb), &gorm.Config{})
+		return gorm.Open(sqlite.Open(namedb), gormConfig())
 	default:
 		dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",user,pass,host,port,namedb)
-		return gorm.Open(mysql.Open(dsn), &gorm.Config{})
+		return gorm.Open(mysql.Open(dsn), gormConfig())
 	}
+}
+
+func gormConfig() *gorm.Config {
+	return &gorm.Config{TranslateError: true}
 }
 
 

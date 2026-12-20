@@ -45,17 +45,14 @@ func (r *RoleMysql) GetAllDataRole(ctx context.Context, search,sort string, page
 
 // create
 func (r *RoleMysql) CreateRole(ctx context.Context, data *request.Roles) error {
-	role:= &request.Roles{
+	role := &entity.Roles{
 		NameRole: data.NameRole,
 		CodeRole: data.CodeRole,
-		Model: helper.Models{
-			CreatedAt: time.Now(),
-		},
+		Model:    helper.Models{CreatedAt: time.Now()},
 	}
-	if err := r.db.WithContext(ctx).Model(&entity.Roles{}).Create(role).Error; err != nil {
+	if err := r.db.WithContext(ctx).Create(role).Error; err != nil {
 		return err
 	}
-
 	return nil
 }
 
@@ -84,7 +81,7 @@ func (r *RoleMysql) UpdateRole(ctx context.Context, id int, data *request.Roles)
 }
 
 func (r *RoleMysql) DeleteRole(ctx context.Context, id int) error {
-	result := r.db.WithContext(ctx).Model(&entity.Roles{}).Delete(id)
+	result := r.db.WithContext(ctx).Where("id_role = ?", id).Delete(&entity.Roles{})
 	if result.Error != nil {
 		return result.Error
 	}

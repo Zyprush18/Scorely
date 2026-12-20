@@ -62,7 +62,7 @@ func (h *HandlerRole) GetRole(w http.ResponseWriter, r *http.Request) {
 		Http_code: helper.Success,
 		Message:    "Success",
 		Data:       resp,
-		Pagination: helper.Paginations(page, perpage, int(count)),
+		Pagination: helper.Paginations(page, perpage, int(count), r.URL.Path),
 	})
 }
 
@@ -199,6 +199,15 @@ func (h *HandlerRole) Update(w http.ResponseWriter, r *http.Request) {
 		helper.ReturnResponse(w, helper.Messages{
 			Http_code: helper.BadRequest,
 			Message: "Bad Request",
+		})
+		return
+	}
+
+	if err := helper.ValidateForm(user); err != nil {
+		helper.ReturnResponse(w, helper.Messages{
+			Http_code: helper.UnprocessbleEntity,
+			Message: "Failed Validation",
+			Errors:  err.Error(),
 		})
 		return
 	}

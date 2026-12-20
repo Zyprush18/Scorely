@@ -2,6 +2,7 @@ package serviceexam
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -20,6 +21,10 @@ type ServiceExams interface {
 	UpdateExam(ctx context.Context, data *request.Exams, role string, id, userid int) error
 	DeleteExam(ctx context.Context, id, userid int, coderole string) error
 }
+
+var ErrSubjectRequired = errors.New("subject_id is required")
+var ErrClassNotFound = errors.New("class not found")
+var ErrInvalidSchedule = errors.New("invalid exam schedule")
 
 type RepoExams struct {
 	repo repoexams.RepoExams
@@ -46,10 +51,16 @@ func (r *RepoExams) FindExamsbyIdTeacher(ctx context.Context, Search, Sort strin
 }
 
 func (r *RepoExams) CreateExams(ctx context.Context, data *request.Exams, role string, user_id, subject_id int) error {
+	if err := validateSchedule(data.Dates, data.StartLesson, data.EndLesson); err != nil {
+		return err
+	}
 	return r.repo.TxExams(ctx, func(repo repoexams.RepoExams) error {
+		if err := r.ensureClass(ctx, repo, data.ClassId); err != nil {
+			return err
+		}
 		date, err := time.Parse("2006-01-02", data.Dates)
 		if err != nil {
-			return fmt.Errorf("invalid date format: %w", err)
+			return ErrInvalidSchedule
 		}
 
 		idts, err := repo.CheckRoleforCreateOrUpdate(ctx, role, user_id, subject_id, data.TeacherId)
@@ -62,15 +73,14 @@ func (r *RepoExams) CreateExams(ctx context.Context, data *request.Exams, role s
 			Dates:            date,
 			StartLesson:      data.StartLesson,
 			EndLesson:        data.EndLesson,
+			ClassId:          data.ClassId,
 			TeacherSubjectId: idts,
 			Model: helper.Models{
 				CreatedAt: time.Now(),
 			},
 		}
 		return repo.Create(ctx, ent)
-
 	})
-
 }
 
 func (r *RepoExams) ShowExams(ctx context.Context, id, userid int, coderole string) (*response.Exams, error) {
@@ -78,14 +88,28 @@ func (r *RepoExams) ShowExams(ctx context.Context, id, userid int, coderole stri
 	if err != nil {
 		return nil, err
 	}
-	return r.mapExamToResponse(ent), nil
+	resp := response.MapExam(ent)
+	return &resp, nil
 }
 
 func (r *RepoExams) UpdateExam(ctx context.Context, data *request.Exams, role string, id, userid int) error {
+	if data.SubjectId == nil {
+		return ErrSubjectRequired
+	}
+	if err := validateSchedule(data.Dates, data.StartLesson, data.EndLesson); err != nil {
+		return err
+	}
 	return r.repo.TxExams(ctx, func(repo repoexams.RepoExams) error {
+		if err := r.ensureClass(ctx, repo, data.ClassId); err != nil {
+			return err
+		}
 		date, err := time.Parse("2006-01-02", data.Dates)
 		if err != nil {
-			return fmt.Errorf("invalid date format: %w", err)
+			return ErrInvalidSchedule
+		}
+
+		if _, err := repo.Show(ctx, id, userid, role); err != nil {
+			return err
 		}
 
 		tsid, err := repo.CheckRoleforCreateOrUpdate(ctx, role, userid, int(*data.SubjectId), data.TeacherId)
@@ -98,6 +122,7 @@ func (r *RepoExams) UpdateExam(ctx context.Context, data *request.Exams, role st
 			Dates:            date,
 			StartLesson:      data.StartLesson,
 			EndLesson:        data.EndLesson,
+			ClassId:          data.ClassId,
 			TeacherSubjectId: tsid,
 			Model: helper.Models{
 				UpdatedAt: time.Now(),
@@ -111,26 +136,31 @@ func (r *RepoExams) DeleteExam(ctx context.Context, id, userid int, coderole str
 	return r.repo.Delete(ctx, id, userid, coderole)
 }
 
-func (r *RepoExams) mapExamToResponse(v *entity.Exams) *response.Exams {
-	if v.TeacherSubject == nil {
-		v.TeacherSubject = &entity.TeacherSubjects{}
+func (r *RepoExams) ensureClass(ctx context.Context, repo repoexams.RepoExams, classID uint) error {
+	ok, err := repo.ClassExists(ctx, classID)
+	if err != nil {
+		return err
 	}
-	if v.TeacherSubject.Subject.IdSubject == 0 {
-		v.TeacherSubject.Subject = entity.Subjects{}
+	if !ok {
+		return ErrClassNotFound
 	}
-	return &response.Exams{
-		IdExam:           v.IdExam,
-		NameExams:        v.NameExams,
-		Dates:            v.Dates,
-		StartLesson:      v.StartLesson,
-		EndLesson:        v.EndLesson,
-		TeacherSubjectId: v.TeacherSubjectId,
-		Subject: response.Subjects{
-			IdSubject:   v.TeacherSubject.Subject.IdSubject,
-			NameSubject: v.TeacherSubject.Subject.NameSubject,
-			Semester:    v.TeacherSubject.Subject.Semester,
-			Model:       v.TeacherSubject.Subject.Model,
-		},
-		Model: v.Model,
+	return nil
+}
+
+func validateSchedule(date, start, end string) error {
+	if _, err := time.Parse("2006-01-02", date); err != nil {
+		return fmt.Errorf("%w: date must be YYYY-MM-DD", ErrInvalidSchedule)
 	}
+	s, err := time.Parse("15:04", start)
+	if err != nil {
+		return fmt.Errorf("%w: start_lesson must be HH:MM", ErrInvalidSchedule)
+	}
+	e, err := time.Parse("15:04", end)
+	if err != nil {
+		return fmt.Errorf("%w: end_lesson must be HH:MM", ErrInvalidSchedule)
+	}
+	if !e.After(s) {
+		return fmt.Errorf("%w: end_lesson must be after start_lesson", ErrInvalidSchedule)
+	}
+	return nil
 }

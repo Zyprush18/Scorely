@@ -10,6 +10,7 @@ import (
 
 	"github.com/Zyprush18/Scorely/helper"
 	"github.com/Zyprush18/Scorely/models/request"
+	"github.com/Zyprush18/Scorely/repository/repoexams"
 	"github.com/Zyprush18/Scorely/service/serviceexam"
 	"gorm.io/gorm"
 )
@@ -61,7 +62,7 @@ func (h *HandlerExam) GetALl(w http.ResponseWriter, r *http.Request) {
 		Http_code: helper.Success,
 		Message:    "Success",
 		Data:       resp,
-		Pagination: helper.Paginations(page, perpage, int(count)),
+		Pagination: helper.Paginations(page, perpage, int(count), r.URL.Path),
 	})
 }
 
@@ -113,7 +114,7 @@ func (h *HandlerExam) FindByIdTeacher(w http.ResponseWriter, r *http.Request) {
 		Http_code: helper.Success,
 		Message:    "Success",
 		Data:       resp,
-		Pagination: helper.Paginations(page, perpage, int(count)),
+		Pagination: helper.Paginations(page, perpage, int(count), r.URL.Path),
 	})
 }
 
@@ -163,14 +164,21 @@ func (h *HandlerExam) Create(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := helper.Ctxtimeout(r.Context(), 10*time.Second)
 	defer cancel()
 
-	if err := h.service.CreateExams(ctx, reqexams,role,user_id,subjectid);err != nil {
-		if errors.Is(err , gorm.ErrRecordNotFound) || errors.Is(err, gorm.ErrCheckConstraintViolated) {
-			helper.ReturnResponse(w, helper.Messages{
-				Http_code: helper.Notfound,
-				Message: "no relation found between teacher and subject",
-				Errors: "Not Found",
-			})
-
+	if err := h.service.CreateExams(ctx, reqexams, role, user_id, subjectid); err != nil {
+		if errors.Is(err, serviceexam.ErrInvalidSchedule) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: err.Error()})
+			return
+		}
+		if errors.Is(err, serviceexam.ErrClassNotFound) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: "class_id not found"})
+			return
+		}
+		if errors.Is(err, repoexams.ErrTeacherRequired) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: "teacher_id is required"})
+			return
+		}
+		if errors.Is(err, gorm.ErrRecordNotFound) || errors.Is(err, gorm.ErrCheckConstraintViolated) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.Notfound, Message: "no relation found between teacher and subject", Errors: "Not Found"})
 			return
 		}
 
@@ -275,6 +283,15 @@ func (h *HandlerExam) Update(w http.ResponseWriter,r *http.Request)  {
 		return
 	}
 
+	if err := helper.ValidateForm(updatereq); err != nil {
+		helper.ReturnResponse(w, helper.Messages{
+			Http_code: helper.UnprocessbleEntity,
+			Message: "Failed Validation",
+			Errors:  err.Error(),
+		})
+		return
+	}
+
 	userid := r.Context().Value(helper.KeyUserID).(int)
 	role := r.Context().Value(helper.KeyCodeRole).(string)
 
@@ -282,7 +299,23 @@ func (h *HandlerExam) Update(w http.ResponseWriter,r *http.Request)  {
 	ctx, cancel := helper.Ctxtimeout(r.Context(), 10*time.Second)
 	defer cancel()
 
-	if err= h.service.UpdateExam(ctx, updatereq,role,id,userid);err != nil {
+	if err = h.service.UpdateExam(ctx, updatereq, role, id, userid); err != nil {
+		if errors.Is(err, serviceexam.ErrSubjectRequired) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: "subject_id is required"})
+			return
+		}
+		if errors.Is(err, serviceexam.ErrInvalidSchedule) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: err.Error()})
+			return
+		}
+		if errors.Is(err, serviceexam.ErrClassNotFound) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: "class_id not found"})
+			return
+		}
+		if errors.Is(err, repoexams.ErrTeacherRequired) {
+			helper.ReturnResponse(w, helper.Messages{Http_code: helper.UnprocessbleEntity, Message: "Failed Validation", Errors: "teacher_id is required"})
+			return
+		}
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			helper.ReturnResponse(w, helper.Messages{
 				Http_code: helper.Notfound,

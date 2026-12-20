@@ -60,7 +60,7 @@ func (h *UserService) GetAllUser(w http.ResponseWriter, r *http.Request) {
 		Http_code: helper.Success,
 		Message: "Success",
 		Data:    resp,
-		Pagination: helper.Paginations(page,perpage,int(count)),
+		Pagination: helper.Paginations(page,perpage,int(count), r.URL.Path),
 	})
 
 }
@@ -197,6 +197,15 @@ func (h *UserService) Update(w http.ResponseWriter, r *http.Request) {
 			Errors:  "Bad Request",
 		})
 
+		return
+	}
+
+	if err := helper.ValidateForm(userreq); err != nil {
+		helper.ReturnResponse(w, helper.Messages{
+			Http_code: helper.UnprocessbleEntity,
+			Message: "Failed Validation",
+			Errors:  err.Error(),
+		})
 		return
 	}
 

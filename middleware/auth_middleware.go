@@ -86,6 +86,16 @@ func MiddlewareAuth(rdb *redis.Client, next http.Handler, roles ...string) http.
 					return
 				}
 
+				newRefresh, rterr := helper.GenerateToken(os.Getenv("REFRESH_SECRET_KEY"), uint(req.Context().Value(helper.KeyUserID).(int)), refreshClaims.CodeRole, helper.TokenTypeRefresh, helper.RefreshTokenTTL)
+				if rterr != nil {
+					w.WriteHeader(helper.InternalServError)
+					json.NewEncoder(w).Encode(helper.Messages{
+						Message: "Something Went Wrong",
+						Errors:  "Internal Server Error",
+					})
+					return
+				}
+
 				newToken, terr := helper.GenerateToken(os.Getenv("JWT_SECRET_KEY"), uint(req.Context().Value(helper.KeyUserID).(int)), refreshClaims.CodeRole, helper.TokenTypeAccess, helper.AccessTokenTTL)
 				if terr != nil {
 					w.WriteHeader(helper.InternalServError)
@@ -96,7 +106,18 @@ func MiddlewareAuth(rdb *redis.Client, next http.Handler, roles ...string) http.
 					return
 				}
 
+				if serr := rdb.Set(r.Context(), "refresh_token:"+refreshClaims.Subject, newRefresh, helper.RefreshTokenTTL).Err(); serr != nil {
+					w.WriteHeader(helper.InternalServError)
+					json.NewEncoder(w).Encode(helper.Messages{
+						Message: "Something Went Wrong",
+						Errors:  "Internal Server Error",
+					})
+					return
+				}
+				rdb.Set(r.Context(), "blacklist_token:"+refreshClaims.ID, true, helper.RefreshTokenTTL)
+
 				w.Header().Set("X-New-Token", newToken)
+				w.Header().Set("X-New-Refresh-Token", newRefresh)
 				next.ServeHTTP(w, req)
 				return
 			}
