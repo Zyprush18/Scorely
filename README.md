@@ -1,101 +1,51 @@
-# Scorely
+﻿# Scorely
 
-A REST API for managing exams, student scores, and grading with role-based access control. Built with Go, GORM, JWT, and Redis.
+REST API manajemen ujian sekolah (Go, GORM, JWT, Redis).
 
-## Features
-
-- **Authentication & Authorization** — JWT access tokens with Redis-backed refresh token rotation. Automatic token renewal via middleware when the access token expires.
-- **Role-Based Access Control** — Three roles: `admin`, `teacher`, `student`. Middleware enforces role restrictions per endpoint.
-- **CRUD Management** — Full CRUD for roles, users, majors, levels, classes, subjects, teachers, students, exams, and exam questions.
-- **Grading System** — Exam questions with multiple-choice options, correct-answer tracking, and answer scoring per student.
-- **Multi-Database Support** — MySQL, PostgreSQL, SQLite, and GaussDB via GORM.
-- **Input Validation** — Request validation with field-level error messages.
-- **Structured Logging** — File-based error logging.
+## Fitur
+- Auth JWT (access token) + refresh token rotation (Redis), auto-refresh via middleware.
+- RBAC: `admin`, `teacher`, `student`.
+- CRUD: role, user, major, level, class, subject, teacher, student, exam, exam question + options.
+- Exam per kelas (`class_id`), soal pilihan ganda (2-5 opsi, 1 benar), submit sekali, rekap nilai.
+- Multi-DB GORM: MySQL/PostgreSQL/SQLite/GaussDB.
+- Validasi request, error response konsisten, logging file.
+- Security: rate limit login/register, request body limit 1MB, CORS allowlist, timeout + graceful shutdown.
+- Swagger/OpenAPI docs (`swaggo`).
 
 ## Tech Stack
+- Go 1.26, `net/http` `ServeMux`
+- GORM, Redis (`go-redis`)
+- JWT (`golang-jwt/jwt/v5`)
+- Validator (`go-playground/validator`)
+- Swagger (`swaggo/swag`, `http-swagger`)
 
-| Layer | Technology |
-|-------|-----------|
-| Language | Go 1.26 |
-| HTTP | `net/http` with `http.ServeMux` (Go 1.22+ routing) |
-| Database ORM | GORM (MySQL, PostgreSQL, SQLite, GaussDB) |
-| Cache | Redis (refresh token storage) |
-| Auth | JWT (HS256) with access + refresh tokens |
-| Validation | `go-playground/validator` |
-| Env Config | `joho/godotenv` |
-| Testing | `testify`, `sqlmock` |
-
-## Project Structure
-
-```
-Scorely/
-├── cmd/
-│   └── main.go                  # Entry point — loads env, connects DB & Redis, starts server
-├── config/
-│   ├── config.go                # Loads .env file
-│   ├── jwt.go                   # (moved to helper/jwt.go)
-│   └── redis.go                 # ConnectRedis() — creates *redis.Client
-├── database/
-│   └── connect.go               # DB connection & auto-migration
-├── handlers/
-│   ├── auth/                    # Login, Signup
-│   ├── class/                   # Class CRUD
-│   ├── exam/                    # Exam CRUD
-│   ├── examquestion/            # Exam question CRUD
-│   ├── level/                   # Level CRUD
-│   ├── major/                   # Major CRUD
-│   ├── role/                    # Role CRUD
-│   ├── student/                 # Student CRUD
-│   ├── subject/                 # Subject CRUD
-│   ├── teacher/                 # Teacher CRUD
-│   └── user/                    # User CRUD
-├── helper/
-│   ├── helper.go                # HTTP helpers, validation, pagination, password hashing
-│   └── jwt.go                   # JWT generation, parsing, custom claims
-├── middleware/
-│   └── auth_middleware.go       # JWT auth + role check + refresh token rotation
-├── models/
-│   ├── entity/                  # GORM entity models
-│   ├── request/                 # Request DTOs with validation tags
-│   └── response/                # Response DTOs
-├── repository/                  # Data access layer (GORM)
-│   ├── repoauth/
-│   ├── repoclass/
-│   ├── repoexamquestions/
-│   ├── repoexams/
-│   ├── repolevel/
-│   ├── repomajor/
-│   ├── reporole/
-│   ├── repostudent/
-│   ├── reposubject/
-│   ├── repoteacher/
-│   └── repouser/
-├── routes/
-│   └── web.go                   # All route definitions
-├── service/                     # Business logic layer
-│   ├── classservice/
-│   ├── majorservice/
-│   ├── serviceauth/
-│   ├── serviceexam/
-│   ├── serviceexamquest/
-│   ├── servicelevel/
-│   ├── servicerole/
-│   ├── servicestudent/
-│   ├── serviceteacher/
-│   ├── subjectservice/
-│   └── userservice/
-├── .env                         # Environment variables
-├── go.mod
-├── go.sum
-└── README.md
+## Struktur (ringkas)
+```text
+cmd/main.go            # entrypoint
+config/                # env, redis
+database/              # koneksi DB + auto-migrate
+routes/web.go          # routing + server
+middleware/            # auth, security, recover
+handlers/              # HTTP handlers
+service/               # business logic
+repository/            # data access (GORM)
+models/                # entity/request/response
+helper/                # helper, jwt, pagination, validation
+docs/                  # swagger generated
 ```
 
-## Environment Variables
+## Konfigurasi Environment
+Salin template env lalu isi nilai:
+```bash
+cp ".env example" .env
+```
 
-Create a `.env` file in the project root:
-
+Contoh variabel (`.env`):
 ```env
-# Database
+APP_ENV=development
+TRUSTED_PROXY=false
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -103,185 +53,137 @@ DB_NAME=scorely
 DB_USERNAME=root
 DB_PASSWORD=
 
-# JWT
 JWT_SECRET_KEY=your-jwt-secret
 REFRESH_SECRET_KEY=your-refresh-secret
 
-# Redis
 REDIS_ADDR=localhost:6379
 REDIS_PASSWORD=
 REDIS_DB=0
 ```
 
-## Getting Started
+Catatan:
+- Jangan commit `.env`/secret asli. Gunakan `.env.example` / `.env example` sebagai template.
+- `TRUSTED_PROXY=true` hanya jika app di belakang reverse proxy tepercaya (untuk baca `X-Forwarded-For` rate limit).
 
-### Prerequisites
-
-- Go 1.26+
-- MySQL (or PostgreSQL, SQLite, GaussDB)
-- Redis
-
-### Run
+## Menjalankan
+Prasyarat: Go 1.26+, Database, Redis.
 
 ```bash
-# Clone the repository
-git clone <repo-url>
-cd Scorely
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your database and Redis credentials
-
-# Install dependencies
 go mod tidy
+go run ./cmd
+```
+Server default: `http://localhost:8000`.
 
-# Run
-go run cmd/main.go
+## Swagger
+- UI: `http://localhost:8000/swagger/index.html`
+- Generate ulang docs:
+```bash
+swag init -g cmd/main.go -o docs
 ```
 
-The server starts on `http://localhost:8000`.
+## Auth
+- `POST /api/register` — register **student** (sekaligus isi profil). Field wajib: `email,password,name,nisn,gender,address,phone,class_id`.
+- `POST /api/login` — login, mengembalikan access token (`token`). Refresh token disimpan di Redis.
+- `POST /api/logout` — logout (butuh Bearer token).
 
-## API Endpoints
+Gunakan header:
+```http
+Authorization: Bearer <access_token>
+```
 
-### Authentication (public)
+Saat access token expired tapi refresh token valid, middleware merotasi token dan mengirim access token baru di response/header `X-New-Refresh-Token` (request asli tetap diproses).
 
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/api/login` | Login — returns JWT access token |
-| POST | `/api/register` | Register a new user |
+## Endpoint Utama
 
-### Roles (admin)
+### Public
+| Method | Path | Deskripsi |
+|---|---|---|
+| POST | `/api/register` | Register student + profil |
+| POST | `/api/login` | Login |
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/role` | List roles (paginated) |
-| POST | `/api/role/add` | Create role |
-| GET | `/api/role/{id}` | Get role by ID |
-| PUT | `/api/role/{id}/update` | Update role |
-| DELETE | `/api/role/{id}/delete` | Delete role |
+### Authenticated
+| Method | Path | Role | Deskripsi |
+|---|---|---|---|
+| POST | `/api/logout` | admin,teacher,student | Logout |
 
-### Users (admin)
+### Role/User/Master (admin)
+| Resource | Endpoint |
+|---|---|
+| Role | `GET /api/role`, `POST /api/role/add`, `GET/PUT/DELETE /api/role/{id}(/update|/delete)` |
+| User | `GET /api/user`, `POST /api/user/add`, `GET/PUT/DELETE /api/user/{id}(/update|/delete)` |
+| Major | `GET /api/major`, `POST /api/major/add`, `GET/PUT/DELETE /api/major/{id}(/update|/delete)` |
+| Level | `GET /api/level`, `POST /api/level/add`, `GET/PUT/DELETE /api/level/{id}(/update|/delete)` |
+| Class | `GET /api/class`, `POST /api/class/add`, `GET/PUT/DELETE /api/class/{id}(/update|/delete)` |
+| Subject | `GET /api/subject`, `POST /api/subject/add`, `GET/PUT/DELETE /api/subject/{id}(/update|/delete)` |
+| Teacher | `GET /api/teacher`, `POST /api/teacher/add`, `GET/PUT/DELETE /api/teacher/{id}(/update|/delete)` |
+| Student (admin) | `GET /api/student`, `POST /api/student/add`, `GET/PUT/DELETE /api/student/{id}(/update|/delete)` |
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/user` | List users (paginated) |
-| POST | `/api/user/add` | Create user |
-| GET | `/api/user/{id}` | Get user by ID |
-| PUT | `/api/user/{id}/update` | Update user |
-| DELETE | `/api/user/{id}/delete` | Delete user |
+### Profil Student (self)
+| Method | Path | Role | Deskripsi |
+|---|---|---|---|
+| GET | `/api/me/profile` | student | Lihat profil sendiri |
+| PUT | `/api/me/profile/update` | student | Update profil sendiri |
 
-### Majors (admin)
+### Exam
+| Method | Path | Role | Deskripsi |
+|---|---|---|---|
+| GET | `/api/exam` | admin | List semua exam |
+| GET | `/api/teacher/exam` | teacher | List exam milik teacher (dari JWT) |
+| POST | `/api/exam/{subject_id}/add` | admin,teacher | Buat exam (wajib `class_id`, jadwal valid) |
+| GET | `/api/exam/{id}` | admin,teacher | Detail exam |
+| PUT | `/api/exam/{id}/update` | admin,teacher | Update exam |
+| DELETE | `/api/exam/{id}/delete` | admin,teacher | Hapus exam |
+| GET | `/api/exam/{id}/results` | admin,teacher | Rekap nilai exam |
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/major` | List majors (paginated) |
-| POST | `/api/major/add` | Create major |
-| GET | `/api/major/{id}` | Get major by ID |
-| PUT | `/api/major/{id}/update` | Update major |
-| DELETE | `/api/major/{id}/delete` | Delete major |
+### Exam Question + Opsi
+| Method | Path | Role | Deskripsi |
+|---|---|---|---|
+| GET | `/api/exam/{id_exam}/examquestion` | admin,teacher | List soal exam |
+| POST | `/api/exam/{id_exam}/examquestion/add` | admin,teacher | Tambah soal + opsi |
+| GET | `/api/exam/{id_exam}/examquestion/{id}` | admin,teacher | Detail soal |
+| PUT | `/api/exam/{id_exam}/examquestion/{id}/update` | admin,teacher | Update soal + opsi |
+| DELETE | `/api/exam/{id_exam}/examquestion/{id}/delete` | admin,teacher | Hapus soal |
 
-### Levels (admin)
+Aturan soal: minimal 2, maksimal 5 opsi; opsi unik; tepat 1 `is_correct=true`.
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/level` | List levels (paginated) |
-| POST | `/api/level/add` | Create level |
-| GET | `/api/level/{id}` | Get level by ID |
-| PUT | `/api/level/{id}/update` | Update level |
-| DELETE | `/api/level/{id}/delete` | Delete level |
+### Student Exam (self)
+| Method | Path | Role | Deskripsi |
+|---|---|---|---|
+| GET | `/api/me/exam` | student | List exam sesuai kelas student (`status`, `is_submitted`) |
+| GET | `/api/me/exam/{id}` | student | Detail exam + soal (tanpa kunci jawaban) |
+| POST | `/api/me/exam/{id}/submit` | student | Submit jawaban (sekali saja) |
+| GET | `/api/me/exam/{id}/result` | student | Lihat hasil sendiri |
 
-### Classes (admin)
+Aturan submit/nilai:
+- Student hanya bisa akses exam kelasnya.
+- Submit hanya saat window jadwal aktif (`date/start_lesson/end_lesson`).
+- Submit dobel ditolak (`409`).
+- Semua soal wajib dijawab; option harus milik soal terkait.
+- Result tetap bisa diakses setelah exam berakhir.
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/class` | List classes (paginated) |
-| POST | `/api/class/add` | Create class |
-| GET | `/api/class/{id}` | Get class by ID |
-| PUT | `/api/class/{id}/update` | Update class |
-| DELETE | `/api/class/{id}/delete` | Delete class |
-
-### Students (admin)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/student` | List students (paginated) |
-| POST | `/api/student/add` | Create student |
-| GET | `/api/student/{id}` | Get student by ID |
-| PUT | `/api/student/{id}/update` | Update student |
-| DELETE | `/api/student/{id}/delete` | Delete student |
-
-### Teachers (admin)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/teacher` | List teachers (paginated) |
-| POST | `/api/teacher/add` | Create teacher |
-| GET | `/api/teacher/{id}` | Get teacher by ID |
-| PUT | `/api/teacher/{id}/update` | Update teacher |
-| DELETE | `/api/teacher/{id}/delete` | Delete teacher |
-
-### Subjects (admin)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/subject` | List subjects (paginated) |
-| POST | `/api/subject/add` | Create subject |
-| GET | `/api/subject/{id}` | Get subject by ID |
-| PUT | `/api/subject/{id}/update` | Update subject |
-| DELETE | `/api/subject/{id}/delete` | Delete subject |
-
-### Exams (admin, teacher)
-
-| Method | Path | Roles | Description |
-|--------|------|-------|-------------|
-| GET | `/api/exam` | admin | List all exams (paginated) |
-| GET | `/api/teacher/exam` | teacher | List exams by teacher (from JWT) |
-| POST | `/api/exam/{subject_id}/add` | admin, teacher | Create exam for a subject |
-| GET | `/api/exam/{id}` | admin, teacher | Get exam by ID |
-| PUT | `/api/exam/{id}/update` | admin, teacher | Update exam |
-| DELETE | `/api/exam/{id}/delete` | admin, teacher | Delete exam |
-
-### Exam Questions (admin, teacher)
-
-| Method | Path | Roles | Description |
-|--------|------|-------|-------------|
-| GET | `/api/exam/{id_exam}/examquestion` | admin, teacher | List questions for an exam |
-| POST | `/api/exam/{id_exam}/examquestion/add` | admin, teacher | Add question to an exam |
-| GET | `/api/exam/{id_exam}/examquestion/{id}` | admin, teacher | Get question by ID |
-
-## Authentication Flow
-
-1. **Login** — `POST /api/login` with email/password returns a JWT access token (24h expiry). A refresh token (7d expiry) is also generated and stored in Redis as `refresh_token:{user_id}`.
-
-2. **Authenticated Requests** — Include the access token in the `Authorization: Bearer <token>` header. The middleware validates the token signature, checks expiry, and verifies the user's role against the endpoint's allowed roles.
-
-3. **Token Refresh** — When the access token is expired but the signature is valid, the middleware automatically:
-   - Extracts the user ID from the expired token's claims
-   - Retrieves the refresh token from Redis (`refresh_token:{user_id}`)
-   - Validates the refresh token's signature and expiry
-   - Generates a new access token and returns it in the `X-New-Token` response header
-   - Continues processing the original request
-
-4. **Logout** — Delete the refresh token from Redis to invalidate the session.
-
-## Response Format
-
-All endpoints return JSON with a consistent envelope:
-
+## Format Response
 ```json
 {
+  "code": 200,
   "message": "Success",
   "data": {},
   "token": "",
-  "error": "",
-  "field": "",
+  "errors": null,
   "pagination": {
     "page": 1,
     "total_data": 100,
     "perpage": 10,
     "total_page": 10,
-    "prev": "/role?page=0",
-    "next": "/role?page=2"
+    "prev": "",
+    "next": "/api/role?page=2&perpage=10"
   }
 }
 ```
+Field `errors` berisi detail validasi/error. Field `code`/`pagination` muncul sesuai konteks.
+
+## Catatan Keamanan/Operasional
+- Rate limit: login (per email+IP dan per IP), register (per IP).
+- Request body dibatasi 1MB.
+- CORS origin dari env `CORS_ALLOWED_ORIGINS`.
+- Server memakai timeout + graceful shutdown.
+- GORM auto-migrate dijalankan saat startup.
