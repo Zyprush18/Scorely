@@ -24,6 +24,13 @@ func ConnectService(s serviceteacher.ServiceTeacher, l helper.Loggers) HandlerTe
 	return  HandlerTeacher{serviice: s,logg: l}
 }
 
+// GetAll godoc
+// @Summary List Teacher
+// @Tags Teacher
+// @Security BearerAuth
+// @Produce json
+// @Success 200 {object} helper.Messages
+// @Router /api/teacher [get]
 func (h *HandlerTeacher) GetAll(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -68,6 +75,15 @@ func (h *HandlerTeacher) GetAll(w http.ResponseWriter,r *http.Request) {
 }
 
 
+// Create godoc
+// @Summary Create Teacher
+// @Tags Teacher
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param body body request.Teachers true "Payload"
+// @Success 201 {object} helper.Messages
+// @Router /api/teacher/add [post]
 func (h *HandlerTeacher) Create(w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -138,6 +154,14 @@ func (h *HandlerTeacher) Create(w http.ResponseWriter, r *http.Request)  {
 }
 
 
+// Show godoc
+// @Summary Show Teacher
+// @Tags Teacher
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/teacher/{id} [get]
 func (h *HandlerTeacher) Show(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -191,6 +215,16 @@ func (h *HandlerTeacher) Show(w http.ResponseWriter,r *http.Request) {
 }
 
 
+// Update godoc
+// @Summary Update Teacher
+// @Tags Teacher
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param id path int true "ID"
+// @Param body body request.Teachers true "Payload"
+// @Success 200 {object} helper.Messages
+// @Router /api/teacher/{id}/update [put]
 func (h *HandlerTeacher) Update(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -268,6 +302,14 @@ func (h *HandlerTeacher) Update(w http.ResponseWriter,r *http.Request) {
 	})
 }
 
+// Delete godoc
+// @Summary Delete Teacher
+// @Tags Teacher
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/teacher/{id}/delete [delete]
 func (h *HandlerTeacher) Delete(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{

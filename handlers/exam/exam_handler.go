@@ -24,6 +24,17 @@ func ConnServc(s serviceexam.ServiceExams, l helper.Loggers) HandlerExam {
 	return HandlerExam{service: s, logg: l}
 }
 
+// GetAll godoc
+// @Summary      List exams (admin)
+// @Tags         Exam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page     query  int     false  "Page"
+// @Param        perpage  query  int     false  "Per page"
+// @Param        search   query  string  false  "Search"
+// @Param        sort     query  string  false  "asc|desc"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/exam [get]
 func (h *HandlerExam) GetALl(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -66,6 +77,17 @@ func (h *HandlerExam) GetALl(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// FindByIdTeacher godoc
+// @Summary      List exams by teacher
+// @Tags         Exam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page     query  int     false  "Page"
+// @Param        perpage  query  int     false  "Per page"
+// @Param        search   query  string  false  "Search"
+// @Param        sort     query  string  false  "asc|desc"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/teacher/exam [get]
 func (h *HandlerExam) FindByIdTeacher(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -118,6 +140,17 @@ func (h *HandlerExam) FindByIdTeacher(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Create godoc
+// @Summary      Create exam
+// @Tags         Exam
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        subject_id  path  int           true  "Subject ID"
+// @Param        body        body  request.Exams true  "Exam payload"
+// @Success      201  {object}  helper.Messages
+// @Failure      422  {object}  helper.Messages
+// @Router       /api/exam/{subject_id}/add [post]
 func (h *HandlerExam) Create(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -198,6 +231,15 @@ func (h *HandlerExam) Create(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Show godoc
+// @Summary      Show exam
+// @Tags         Exam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Exam ID"
+// @Success      200  {object}  helper.Messages
+// @Failure      404  {object}  helper.Messages
+// @Router       /api/exam/{id} [get]
 func (h *HandlerExam) Show(w http.ResponseWriter,r *http.Request)  {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -252,6 +294,18 @@ func (h *HandlerExam) Show(w http.ResponseWriter,r *http.Request)  {
 	})
 }
 
+// Update godoc
+// @Summary      Update exam
+// @Tags         Exam
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id    path  int           true  "Exam ID"
+// @Param        body  body  request.Exams true  "Exam payload"
+// @Success      200  {object}  helper.Messages
+// @Failure      404  {object}  helper.Messages
+// @Failure      422  {object}  helper.Messages
+// @Router       /api/exam/{id}/update [put]
 func (h *HandlerExam) Update(w http.ResponseWriter,r *http.Request)  {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -341,6 +395,15 @@ func (h *HandlerExam) Update(w http.ResponseWriter,r *http.Request)  {
 
 }
 
+// Delete godoc
+// @Summary      Delete exam
+// @Tags         Exam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Exam ID"
+// @Success      200  {object}  helper.Messages
+// @Failure      404  {object}  helper.Messages
+// @Router       /api/exam/{id}/delete [delete]
 func (h *HandlerExam) Delete(w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{

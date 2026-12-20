@@ -23,6 +23,13 @@ func ConnectService(s servicelevel.LevelService, l helper.Loggers) HandlerLevel 
 	return HandlerLevel{service: s,logs: l}
 }
 
+// GetAll godoc
+// @Summary List Level
+// @Tags Level
+// @Security BearerAuth
+// @Produce json
+// @Success 200 {object} helper.Messages
+// @Router /api/level [get]
 func (h *HandlerLevel) GetAll(w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -66,6 +73,15 @@ func (h *HandlerLevel) GetAll(w http.ResponseWriter, r *http.Request)  {
 }
 
 
+// Create godoc
+// @Summary Create Level
+// @Tags Level
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param body body request.Levels true "Payload"
+// @Success 201 {object} helper.Messages
+// @Router /api/level/add [post]
 func (h *HandlerLevel) Create (w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -126,6 +142,14 @@ func (h *HandlerLevel) Create (w http.ResponseWriter, r *http.Request)  {
 	})
 }
 
+// Show godoc
+// @Summary Show Level
+// @Tags Level
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/level/{id} [get]
 func (h *HandlerLevel) Show (w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -178,6 +202,16 @@ func (h *HandlerLevel) Show (w http.ResponseWriter, r *http.Request)  {
 	})
 }
 
+// Update godoc
+// @Summary Update Level
+// @Tags Level
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param id path int true "ID"
+// @Param body body request.Levels true "Payload"
+// @Success 200 {object} helper.Messages
+// @Router /api/level/{id}/update [put]
 func (h *HandlerLevel) Update(w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -255,6 +289,14 @@ func (h *HandlerLevel) Update(w http.ResponseWriter, r *http.Request)  {
 }
 
 
+// Delete godoc
+// @Summary Delete Level
+// @Tags Level
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/level/{id}/delete [delete]
 func (h *HandlerLevel) Delete(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{

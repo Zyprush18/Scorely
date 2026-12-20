@@ -1,0 +1,1558 @@
+basePath: /
+definitions:
+  helper.Messages:
+    properties:
+      data: {}
+      error:
+        type: string
+      field: {}
+      message:
+        type: string
+      pagination:
+        $ref: '#/definitions/helper.Pag'
+      token:
+        type: string
+    type: object
+  helper.Models:
+    properties:
+      created_at:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  helper.Pag:
+    properties:
+      next:
+        type: string
+      page:
+        type: integer
+      perpage:
+        type: integer
+      prev:
+        type: string
+      total_data:
+        type: integer
+      total_page:
+        type: integer
+    type: object
+  request.Class:
+    properties:
+      level_id:
+        type: integer
+      major_id:
+        type: integer
+      model:
+        $ref: '#/definitions/helper.Models'
+      name:
+        type: string
+    required:
+    - level_id
+    - major_id
+    - name
+    type: object
+  request.Exam_Questions:
+    properties:
+      exam_id:
+        type: integer
+      model:
+        $ref: '#/definitions/helper.Models'
+      options:
+        items:
+          $ref: '#/definitions/request.Option_Questions'
+        maxItems: 5
+        minItems: 2
+        type: array
+      question:
+        type: string
+    required:
+    - options
+    - question
+    type: object
+  request.Exams:
+    properties:
+      class_id:
+        type: integer
+      date:
+        type: string
+      end_lesson:
+        type: string
+      model:
+        $ref: '#/definitions/helper.Models'
+      name_exam:
+        type: string
+      start_lesson:
+        type: string
+      subject_id:
+        type: integer
+      teacher_id:
+        type: integer
+      teacher_subject_id:
+        type: integer
+    required:
+    - class_id
+    - date
+    - end_lesson
+    - name_exam
+    - start_lesson
+    type: object
+  request.Levels:
+    properties:
+      level:
+        type: string
+      model:
+        $ref: '#/definitions/helper.Models'
+    required:
+    - level
+    type: object
+  request.Login:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  request.Majors:
+    properties:
+      major:
+        type: string
+      major_abbriviation:
+        type: string
+      model:
+        $ref: '#/definitions/helper.Models'
+    required:
+    - major
+    - major_abbriviation
+    type: object
+  request.Option_Questions:
+    properties:
+      description_option:
+        type: string
+      is_correct:
+        type: boolean
+      option:
+        type: string
+    required:
+    - description_option
+    - option
+    type: object
+  request.Register:
+    properties:
+      address:
+        minLength: 3
+        type: string
+      class_id:
+        type: integer
+      email:
+        type: string
+      gender:
+        type: string
+      name:
+        minLength: 3
+        type: string
+      nisn:
+        maxLength: 10
+        minLength: 10
+        type: string
+      password:
+        minLength: 6
+        type: string
+      phone:
+        minLength: 10
+        type: string
+    required:
+    - address
+    - class_id
+    - email
+    - gender
+    - name
+    - nisn
+    - password
+    - phone
+    type: object
+  request.Roles:
+    properties:
+      code_role:
+        minLength: 3
+        type: string
+      model:
+        $ref: '#/definitions/helper.Models'
+      name_role:
+        minLength: 3
+        type: string
+    required:
+    - code_role
+    - name_role
+    type: object
+  request.StudentAnswer:
+    properties:
+      exam_question_id:
+        type: integer
+      option:
+        type: string
+    required:
+    - exam_question_id
+    - option
+    type: object
+  request.Students:
+    properties:
+      address:
+        minLength: 3
+        type: string
+      class_id:
+        type: integer
+      gender:
+        type: string
+      model:
+        $ref: '#/definitions/helper.Models'
+      name:
+        minLength: 3
+        type: string
+      nisn:
+        maxLength: 10
+        minLength: 10
+        type: string
+      phone:
+        minLength: 10
+        type: string
+      user_id:
+        type: integer
+    required:
+    - address
+    - class_id
+    - gender
+    - name
+    - nisn
+    - phone
+    - user_id
+    type: object
+  request.Subjects:
+    properties:
+      model:
+        $ref: '#/definitions/helper.Models'
+      name_subject:
+        type: string
+      semester:
+        type: string
+    required:
+    - name_subject
+    - semester
+    type: object
+  request.SubmitExam:
+    properties:
+      answers:
+        items:
+          $ref: '#/definitions/request.StudentAnswer'
+        minItems: 1
+        type: array
+    required:
+    - answers
+    type: object
+  request.Teachers:
+    properties:
+      address:
+        type: string
+      gender:
+        type: string
+      model:
+        $ref: '#/definitions/helper.Models'
+      name:
+        minLength: 3
+        type: string
+      nip:
+        maxLength: 18
+        minLength: 9
+        type: string
+      phone:
+        minimum: 10
+        type: integer
+      subject_id:
+        items:
+          type: integer
+        type: array
+      user_id:
+        type: integer
+    required:
+    - address
+    - gender
+    - name
+    - nip
+    - phone
+    - subject_id
+    - user_id
+    type: object
+info:
+  contact: {}
+  description: REST API ujian sekolah (Scorely).
+  title: Scorely API
+  version: "1.0"
+paths:
+  /api/class:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List Class
+      tags:
+      - Class
+  /api/class/{id}:
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show Class
+      tags:
+      - Class
+  /api/class/{id}/delete:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete Class
+      tags:
+      - Class
+  /api/class/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Class'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update Class
+      tags:
+      - Class
+  /api/class/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Class'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create Class
+      tags:
+      - Class
+  /api/exam:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Per page
+        in: query
+        name: perpage
+        type: integer
+      - description: Search
+        in: query
+        name: search
+        type: string
+      - description: asc|desc
+        in: query
+        name: sort
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List exams (admin)
+      tags:
+      - Exam
+  /api/exam/{id_exam}/examquestion/{id}/delete:
+    delete:
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id_exam
+        required: true
+        type: integer
+      - description: Question ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete exam question
+      tags:
+      - ExamQuestion
+  /api/exam/{id_exam}/examquestion/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id_exam
+        required: true
+        type: integer
+      - description: Question ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Question payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Exam_Questions'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update exam question with options
+      tags:
+      - ExamQuestion
+  /api/exam/{id}:
+    get:
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show exam
+      tags:
+      - Exam
+  /api/exam/{id}/delete:
+    delete:
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete exam
+      tags:
+      - Exam
+  /api/exam/{id}/results:
+    get:
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Exam results recap (admin/teacher)
+      tags:
+      - Exam
+  /api/exam/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Exam payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Exams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update exam
+      tags:
+      - Exam
+  /api/exam/{subject_id}/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Subject ID
+        in: path
+        name: subject_id
+        required: true
+        type: integer
+      - description: Exam payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Exams'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create exam
+      tags:
+      - Exam
+  /api/level:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List Level
+      tags:
+      - Level
+  /api/level/{id}:
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show Level
+      tags:
+      - Level
+  /api/level/{id}/delete:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete Level
+      tags:
+      - Level
+  /api/level/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Levels'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update Level
+      tags:
+      - Level
+  /api/level/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Levels'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create Level
+      tags:
+      - Level
+  /api/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Login'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      summary: Login
+      tags:
+      - Auth
+  /api/logout:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Logout
+      tags:
+      - Auth
+  /api/major:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List Major
+      tags:
+      - Major
+  /api/major/{id}:
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show Major
+      tags:
+      - Major
+  /api/major/{id}/delete:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete Major
+      tags:
+      - Major
+  /api/major/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Majors'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update Major
+      tags:
+      - Major
+  /api/major/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Majors'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create Major
+      tags:
+      - Major
+  /api/me/exam:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Per page
+        in: query
+        name: perpage
+        type: integer
+      - description: Search
+        in: query
+        name: search
+        type: string
+      - description: asc|desc
+        in: query
+        name: sort
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List my exams (student)
+      tags:
+      - StudentExam
+  /api/me/exam/{id}:
+    get:
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show exam for student
+      tags:
+      - StudentExam
+  /api/me/exam/{id}/result:
+    get:
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: My exam result
+      tags:
+      - StudentExam
+  /api/me/exam/{id}/submit:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Exam ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Answers
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.SubmitExam'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Submit exam answers
+      tags:
+      - StudentExam
+  /api/me/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: My profile (student)
+      tags:
+      - Student
+  /api/me/profile/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Profile payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Students'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update my profile (student)
+      tags:
+      - Student
+  /api/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Register payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Register'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/helper.Messages'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      summary: Register student
+      tags:
+      - Auth
+  /api/role:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List roles
+      tags:
+      - Role
+  /api/role/{id}:
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show role
+      tags:
+      - Role
+  /api/role/{id}/delete:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete role
+      tags:
+      - Role
+  /api/role/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Roles'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update role
+      tags:
+      - Role
+  /api/role/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Roles'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create role
+      tags:
+      - Role
+  /api/student:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Per page
+        in: query
+        name: perpage
+        type: integer
+      - description: Search
+        in: query
+        name: search
+        type: string
+      - description: asc|desc
+        in: query
+        name: sort
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List students (admin)
+      tags:
+      - Student
+  /api/student/{id}:
+    get:
+      parameters:
+      - description: Student ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show student (admin)
+      tags:
+      - Student
+  /api/student/{id}/delete:
+    delete:
+      parameters:
+      - description: Student ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete student (admin)
+      tags:
+      - Student
+  /api/student/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Student ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Student payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Students'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update student (admin)
+      tags:
+      - Student
+  /api/student/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Student payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Students'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create student (admin)
+      tags:
+      - Student
+  /api/subject:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List Subject
+      tags:
+      - Subject
+  /api/subject/{id}:
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show Subject
+      tags:
+      - Subject
+  /api/subject/{id}/delete:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete Subject
+      tags:
+      - Subject
+  /api/subject/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Subjects'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update Subject
+      tags:
+      - Subject
+  /api/subject/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Subjects'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create Subject
+      tags:
+      - Subject
+  /api/teacher:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List Teacher
+      tags:
+      - Teacher
+  /api/teacher/{id}:
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Show Teacher
+      tags:
+      - Teacher
+  /api/teacher/{id}/delete:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Delete Teacher
+      tags:
+      - Teacher
+  /api/teacher/{id}/update:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Teachers'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Update Teacher
+      tags:
+      - Teacher
+  /api/teacher/add:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/request.Teachers'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: Create Teacher
+      tags:
+      - Teacher
+  /api/teacher/exam:
+    get:
+      parameters:
+      - description: Page
+        in: query
+        name: page
+        type: integer
+      - description: Per page
+        in: query
+        name: perpage
+        type: integer
+      - description: Search
+        in: query
+        name: search
+        type: string
+      - description: asc|desc
+        in: query
+        name: sort
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/helper.Messages'
+      security:
+      - BearerAuth: []
+      summary: List exams by teacher
+      tags:
+      - Exam
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

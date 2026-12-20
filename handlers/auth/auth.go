@@ -22,6 +22,18 @@ func ConnectService(s serviceauth.AuthService,l helper.Loggers) HandlerAuth  {
 	return HandlerAuth{servc: s,logg: l}
 }
 
+// Login godoc
+// @Summary      Login
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body  body      request.Login  true  "Login payload"
+// @Success      200   {object}  helper.Messages
+// @Failure      400   {object}  helper.Messages
+// @Failure      401   {object}  helper.Messages
+// @Failure      422   {object}  helper.Messages
+// @Failure      429   {object}  helper.Messages
+// @Router       /api/login [post]
 func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type","application/json")
 	if r.Method != helper.Post {
@@ -110,6 +122,18 @@ func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Signup godoc
+// @Summary      Register student
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body  body      request.Register  true  "Register payload"
+// @Success      201   {object}  helper.Messages
+// @Failure      400   {object}  helper.Messages
+// @Failure      409   {object}  helper.Messages
+// @Failure      422   {object}  helper.Messages
+// @Failure      429   {object}  helper.Messages
+// @Router       /api/register [post]
 func (h *HandlerAuth) Signup(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != helper.Post {
@@ -176,6 +200,14 @@ func (h *HandlerAuth) Signup(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Logout godoc
+// @Summary      Logout
+// @Tags         Auth
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200  {object}  helper.Messages
+// @Failure      401  {object}  helper.Messages
+// @Router       /api/logout [post]
 func (h *HandlerAuth) Logout(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	if r.Method != helper.Post {

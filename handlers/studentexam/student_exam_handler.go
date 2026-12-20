@@ -23,6 +23,17 @@ func ConnectService(s studentexam.ServiceStudentExam, l helper.Loggers) HandlerS
 	return HandlerStudentExam{service: s, logg: l}
 }
 
+// GetAll godoc
+// @Summary      List my exams (student)
+// @Tags         StudentExam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page     query  int     false  "Page"
+// @Param        perpage  query  int     false  "Per page"
+// @Param        search   query  string  false  "Search"
+// @Param        sort     query  string  false  "asc|desc"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/me/exam [get]
 func (h *HandlerStudentExam) GetAll(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -62,6 +73,16 @@ func (h *HandlerStudentExam) GetAll(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Show godoc
+// @Summary      Show exam for student
+// @Tags         StudentExam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Exam ID"
+// @Success      200  {object}  helper.Messages
+// @Failure      404  {object}  helper.Messages
+// @Failure      422  {object}  helper.Messages
+// @Router       /api/me/exam/{id} [get]
 func (h *HandlerStudentExam) Show(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -100,6 +121,18 @@ func (h *HandlerStudentExam) Show(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Submit godoc
+// @Summary      Submit exam answers
+// @Tags         StudentExam
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id    path  int                 true  "Exam ID"
+// @Param        body  body  request.SubmitExam  true  "Answers"
+// @Success      201  {object}  helper.Messages
+// @Failure      409  {object}  helper.Messages
+// @Failure      422  {object}  helper.Messages
+// @Router       /api/me/exam/{id}/submit [post]
 func (h *HandlerStudentExam) Submit(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -157,6 +190,15 @@ func (h *HandlerStudentExam) Submit(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Result godoc
+// @Summary      My exam result
+// @Tags         StudentExam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Exam ID"
+// @Success      200  {object}  helper.Messages
+// @Failure      404  {object}  helper.Messages
+// @Router       /api/me/exam/{id}/result [get]
 func (h *HandlerStudentExam) Result(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -195,6 +237,15 @@ func (h *HandlerStudentExam) Result(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ExamResults godoc
+// @Summary      Exam results recap (admin/teacher)
+// @Tags         Exam
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Exam ID"
+// @Success      200  {object}  helper.Messages
+// @Failure      404  {object}  helper.Messages
+// @Router       /api/exam/{id}/results [get]
 func (h *HandlerStudentExam) ExamResults(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{

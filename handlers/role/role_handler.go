@@ -23,6 +23,13 @@ func RoleHandler(s servicerole.ServiceRole, l helper.Loggers) *HandlerRole {
 	return &HandlerRole{services: s, logg: l}
 }
 
+// GetRole godoc
+// @Summary List roles
+// @Tags Role
+// @Security BearerAuth
+// @Produce json
+// @Success 200 {object} helper.Messages
+// @Router /api/role [get]
 func (h *HandlerRole) GetRole(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -66,6 +73,15 @@ func (h *HandlerRole) GetRole(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// AddRoles godoc
+// @Summary Create role
+// @Tags Role
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param body body request.Roles true "Payload"
+// @Success 201 {object} helper.Messages
+// @Router /api/role/add [post]
 func (h *HandlerRole) AddRoles(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -128,6 +144,14 @@ func (h *HandlerRole) AddRoles(w http.ResponseWriter, r *http.Request) {
 
 }
 
+// Show godoc
+// @Summary Show role
+// @Tags Role
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/role/{id} [get]
 func (h *HandlerRole) Show(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -183,6 +207,16 @@ func (h *HandlerRole) Show(w http.ResponseWriter, r *http.Request) {
 
 }
 
+// Update godoc
+// @Summary Update role
+// @Tags Role
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param id path int true "ID"
+// @Param body body request.Roles true "Payload"
+// @Success 200 {object} helper.Messages
+// @Router /api/role/{id}/update [put]
 func (h *HandlerRole) Update(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -264,6 +298,14 @@ func (h *HandlerRole) Update(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Delete godoc
+// @Summary Delete role
+// @Tags Role
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/role/{id}/delete [delete]
 func (h *HandlerRole) Delete(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{

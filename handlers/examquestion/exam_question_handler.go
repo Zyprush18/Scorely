@@ -223,6 +223,17 @@ func (h *HandlerExamQuest) Show(w http.ResponseWriter,r *http.Request)  {
 	})
 
 }
+// Update godoc
+// @Summary      Update exam question with options
+// @Tags         ExamQuestion
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id_exam  path  int                     true  "Exam ID"
+// @Param        id       path  int                     true  "Question ID"
+// @Param        body     body  request.Exam_Questions  true  "Question payload"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/exam/{id_exam}/examquestion/{id}/update [put]
 func (h *HandlerExamQuest) Update(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -302,6 +313,15 @@ func (h *HandlerExamQuest) Update(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Delete godoc
+// @Summary      Delete exam question
+// @Tags         ExamQuestion
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id_exam  path  int  true  "Exam ID"
+// @Param        id       path  int  true  "Question ID"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/exam/{id_exam}/examquestion/{id}/delete [delete]
 func (h *HandlerExamQuest) Delete(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{

@@ -23,6 +23,13 @@ func ConnectService(s subjectservice.ServiceSubject,l helper.Loggers) HandlerSub
 	return HandlerSubject{service: s,logg: l}
 }
 
+// GetAll godoc
+// @Summary List Subject
+// @Tags Subject
+// @Security BearerAuth
+// @Produce json
+// @Success 200 {object} helper.Messages
+// @Router /api/subject [get]
 func (h *HandlerSubject) GetAll(w http.ResponseWriter,r *http.Request)  {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -65,6 +72,15 @@ func (h *HandlerSubject) GetAll(w http.ResponseWriter,r *http.Request)  {
 	})
 }
 
+// Create godoc
+// @Summary Create Subject
+// @Tags Subject
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param body body request.Subjects true "Payload"
+// @Success 201 {object} helper.Messages
+// @Router /api/subject/add [post]
 func (h *HandlerSubject) Create(w http.ResponseWriter,r *http.Request)  {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -113,6 +129,14 @@ func (h *HandlerSubject) Create(w http.ResponseWriter,r *http.Request)  {
 	})
 }
 
+// Show godoc
+// @Summary Show Subject
+// @Tags Subject
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/subject/{id} [get]
 func (h *HandlerSubject) Show(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -163,6 +187,16 @@ func (h *HandlerSubject) Show(w http.ResponseWriter,r *http.Request) {
 	})
 }
 
+// Update godoc
+// @Summary Update Subject
+// @Tags Subject
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param id path int true "ID"
+// @Param body body request.Subjects true "Payload"
+// @Success 200 {object} helper.Messages
+// @Router /api/subject/{id}/update [put]
 func (h *HandlerSubject) Update(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -230,6 +264,14 @@ func (h *HandlerSubject) Update(w http.ResponseWriter,r *http.Request) {
 	})
 }
 
+// Delete godoc
+// @Summary Delete Subject
+// @Tags Subject
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/subject/{id}/delete [delete]
 func (h *HandlerSubject) Delete(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{

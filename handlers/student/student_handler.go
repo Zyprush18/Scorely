@@ -23,6 +23,17 @@ func NewHandlerStudent(s servicestudent.ServiceStudent,l helper.Loggers) Handler
 	return  HandlerStudent{service: s, log: l}
 }
 
+// GetAll godoc
+// @Summary      List students (admin)
+// @Tags         Student
+// @Security     BearerAuth
+// @Produce      json
+// @Param        page     query  int     false  "Page"
+// @Param        perpage  query  int     false  "Per page"
+// @Param        search   query  string  false  "Search"
+// @Param        sort     query  string  false  "asc|desc"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/student [get]
 func (h *HandlerStudent) GetAll(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -65,6 +76,15 @@ func (h *HandlerStudent) GetAll(w http.ResponseWriter,r *http.Request) {
 	})
 }
 
+// Create godoc
+// @Summary      Create student (admin)
+// @Tags         Student
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        body  body  request.Students  true  "Student payload"
+// @Success      201  {object}  helper.Messages
+// @Router       /api/student/add [post]
 func (h *HandlerStudent) Create(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -124,6 +144,14 @@ func (h *HandlerStudent) Create(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Show godoc
+// @Summary      Show student (admin)
+// @Tags         Student
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Student ID"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/student/{id} [get]
 func (h *HandlerStudent) Show(w http.ResponseWriter, r *http.Request)  {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -174,6 +202,16 @@ func (h *HandlerStudent) Show(w http.ResponseWriter, r *http.Request)  {
 	})
 }
 
+// Update godoc
+// @Summary      Update student (admin)
+// @Tags         Student
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id    path  int               true  "Student ID"
+// @Param        body  body  request.Students  true  "Student payload"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/student/{id}/update [put]
 func (h *HandlerStudent) Update(w http.ResponseWriter,r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -251,6 +289,14 @@ func (h *HandlerStudent) Update(w http.ResponseWriter,r *http.Request) {
 	})
 }
 
+// Delete godoc
+// @Summary      Delete student (admin)
+// @Tags         Student
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path  int  true  "Student ID"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/student/{id}/delete [delete]
 func (h *HandlerStudent) Delete(w http.ResponseWriter,r *http.Request)  {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{
@@ -299,6 +345,13 @@ func (h *HandlerStudent) Delete(w http.ResponseWriter,r *http.Request)  {
 		Message: "Success Delete Student",
 	})
 }
+// Profile godoc
+// @Summary      My profile (student)
+// @Tags         Student
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200  {object}  helper.Messages
+// @Router       /api/me/profile [get]
 func (h *HandlerStudent) Profile(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{Http_code: helper.MethodNotAllowed, Message: "Only Get Method Is Allowed", Errors: "Method Not Allowed"})
@@ -320,6 +373,15 @@ func (h *HandlerStudent) Profile(w http.ResponseWriter, r *http.Request) {
 	helper.ReturnResponse(w, helper.Messages{Http_code: helper.Success, Message: "Success", Data: resp})
 }
 
+// UpdateProfile godoc
+// @Summary      Update my profile (student)
+// @Tags         Student
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        body  body  request.Students  true  "Profile payload"
+// @Success      200  {object}  helper.Messages
+// @Router       /api/me/profile/update [put]
 func (h *HandlerStudent) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{Http_code: helper.MethodNotAllowed, Message: "Only Put Method Is Allowed", Errors: "Method Not Allowed"})

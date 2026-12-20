@@ -51,6 +51,9 @@ import (
 	"github.com/Zyprush18/Scorely/service/subjectservice"
 	"github.com/Zyprush18/Scorely/service/userservice"
 	"github.com/redis/go-redis/v9"
+	httpSwagger "github.com/swaggo/http-swagger"
+
+	_ "github.com/Zyprush18/Scorely/docs"
 )
 
 func RunApp(redisClient *redis.Client) {
@@ -218,6 +221,8 @@ func RunApp(redisClient *redis.Client) {
 	adminMux.Handle("/api/me/exam/{id}/submit", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.Submit), sdn))
 	adminMux.Handle("/api/me/exam/{id}/result", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.Result), sdn))
 	adminMux.Handle("/api/exam/{id}/results", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerStudentExam.ExamResults), adm, tch))
+
+	adminMux.Handle("/swagger/", httpSwagger.WrapHandler)
 
 	fmt.Println("🚀 running on: http://localhost:8000")
 	srv := &http.Server{

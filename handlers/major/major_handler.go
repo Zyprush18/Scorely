@@ -23,6 +23,13 @@ func Handlers(s majorservice.MajorService, l helper.Loggers) ServiceMajor {
 	return ServiceMajor{service: s, log: l}
 }
 
+// GetAllData godoc
+// @Summary List Major
+// @Tags Major
+// @Security BearerAuth
+// @Produce json
+// @Success 200 {object} helper.Messages
+// @Router /api/major [get]
 func (s *ServiceMajor) GetAllData(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -66,6 +73,15 @@ func (s *ServiceMajor) GetAllData(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Create godoc
+// @Summary Create Major
+// @Tags Major
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param body body request.Majors true "Payload"
+// @Success 201 {object} helper.Messages
+// @Router /api/major/add [post]
 func (s *ServiceMajor) Create(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Post {
 		helper.ReturnResponse(w, helper.Messages{
@@ -124,6 +140,14 @@ func (s *ServiceMajor) Create(w http.ResponseWriter, r *http.Request) {
 
 }
 
+// Show godoc
+// @Summary Show Major
+// @Tags Major
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/major/{id} [get]
 func (s *ServiceMajor) Show(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Gets {
 		helper.ReturnResponse(w, helper.Messages{
@@ -174,6 +198,16 @@ func (s *ServiceMajor) Show(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Updated godoc
+// @Summary Update Major
+// @Tags Major
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param id path int true "ID"
+// @Param body body request.Majors true "Payload"
+// @Success 200 {object} helper.Messages
+// @Router /api/major/{id}/update [put]
 func (s *ServiceMajor) Updated(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Put {
 		helper.ReturnResponse(w, helper.Messages{
@@ -251,6 +285,14 @@ func (s *ServiceMajor) Updated(w http.ResponseWriter, r *http.Request) {
 }
 
 
+// Deleted godoc
+// @Summary Delete Major
+// @Tags Major
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID"
+// @Success 200 {object} helper.Messages
+// @Router /api/major/{id}/delete [delete]
 func (s *ServiceMajor) Deleted(w http.ResponseWriter, r *http.Request) {
 	if r.Method != helper.Delete {
 		helper.ReturnResponse(w, helper.Messages{
