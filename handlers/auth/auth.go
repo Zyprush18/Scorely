@@ -57,7 +57,16 @@ func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 
 	token,err := h.servc.Loginuser(ctx, loginreq);
 	if  err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, helper.ErrTooManyAttempts) {
+			helper.ReturnResponse(w, helper.Messages{
+				Http_code: helper.TooManyRequests,
+				Message: "Too Many Login Attempts",
+				Errors: "Too Many Requests",
+			})
+			return
+		}
+
+		if errors.Is(err, gorm.ErrRecordNotFound) || errors.Is(err, helper.ErrInvalidPassword) {
 			helper.ReturnResponse(w, helper.Messages{
 				Http_code: helper.Unauthorized,
 				Message: "Incorrect Email or Password",
@@ -72,6 +81,7 @@ func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 				Message: "Request Timeout",
 				Errors: "Timeout",
 			})
+			return
 		}
 
 
@@ -81,6 +91,7 @@ func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 				Message: "Request Cancelled",
 				Errors: "Cancelled",
 			})
+			return
 		}
 
 		h.logg.Logfile(err.Error())

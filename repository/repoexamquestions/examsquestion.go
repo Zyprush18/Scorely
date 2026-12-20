@@ -38,12 +38,17 @@ func (m *MysqlStruct) GetAll(ctx context.Context, Search, Sort, coderole string,
 }
 
 func (m *MysqlStruct) VerifyExamAccess(ctx context.Context, userid, examId int, coderole string) error {
-	query := m.CheckRole(m.db.WithContext(ctx), userid, examId, coderole)
-	return query.First(&entity.Exam_Questions{}).Error
+	query := m.db.WithContext(ctx).Model(&entity.Exams{})
+	if coderole == "teacher" {
+		query = query.Joins("JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id").Joins("JOIN teachers AS t ON t.id_teacher = ts.id_teachers").Where("t.user_id = ? AND exams.id_exam = ?", userid, examId)
+	} else {
+		query = query.Where("exams.id_exam = ?", examId)
+	}
+	return query.First(&entity.Exams{}).Error
 }
 
 func (m *MysqlStruct) Create(ctx context.Context, data *entity.Exam_Questions) error {
-	if err := m.db.WithContext(ctx).Debug().Table("exam_questions").Create(data).Error; err != nil {
+	if err := m.db.WithContext(ctx).Table("exam_questions").Create(data).Error; err != nil {
 		return err
 	}
 	return nil
@@ -59,7 +64,7 @@ func (m *MysqlStruct) Show(ctx context.Context, id, user_id, exam_id int, codero
 }
 
 func (m *MysqlStruct) CheckRole(d *gorm.DB, userid, idexam int, coderole string) *gorm.DB {
-	query := d.Model(&entity.Exam_Questions{}).Preload("Exam.TeacherSubject.Subject").Debug()
+	query := d.Model(&entity.Exam_Questions{}).Preload("Exam.TeacherSubject.Subject")
 	switch coderole {
 	case "teacher":
 		return query.Joins("JOIN exams AS e ON e.id_exam = exam_questions.exam_id").Joins("JOIN teacher_subjects AS ts ON ts.id_teacher_subject = e.teacher_subject_id").Joins("JOIN teachers AS t ON t.id_teacher = ts.id_teachers").Where("t.user_id = ? AND e.id_exam = ?", userid, idexam)

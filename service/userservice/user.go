@@ -55,7 +55,6 @@ func (u *UserRepo) ShowUser(ctx context.Context, id int) (*response.Users, error
 	return &response.Users{
 		IdUser:   ent.IdUser,
 		Email:    ent.Email,
-		Password: ent.Password,
 		RoleId:   ent.RoleId,
 		Model: helper.Models{
 			CreatedAt: ent.Model.CreatedAt,
@@ -86,7 +85,6 @@ func parseUserResponse(entities []entity.Users) []response.Users {
 		result[i] = response.Users{
 			IdUser:   v.IdUser,
 			Email:    v.Email,
-			Password: v.Password,
 			RoleId:   v.RoleId,
 			Model: helper.Models{
 				CreatedAt: v.Model.CreatedAt,

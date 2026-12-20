@@ -56,7 +56,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, Search, Sort string, Page, Per
 	order := fmt.Sprintf("created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Debug().Preload("TeacherSubject.Subject").Preload("ExamQuestion").Where("name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&modelexam).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion").Where("name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&modelexam).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -69,7 +69,7 @@ func (m *MysqlStruct) FindByidTeacher(ctx context.Context, Search, Sort string, 
 	order := fmt.Sprintf("created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Debug().Preload("TeacherSubject.Subject").Joins("JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id").Joins("JOIN subjects AS s ON s.id_subject = ts.id_subjects").Joins("JOIN teachers AS t ON t.id_teacher = ts.id_teachers").Where("t.user_id = ?", id).Where("name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&finddata).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Joins("JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id").Joins("JOIN subjects AS s ON s.id_subject = ts.id_subjects").Joins("JOIN teachers AS t ON t.id_teacher = ts.id_teachers").Where("t.user_id = ?", id).Where("name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&finddata).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -117,7 +117,7 @@ func (m *MysqlStruct) Update(ctx context.Context, id int, data *entity.Exams) er
 func (m *MysqlStruct) Delete(ctx context.Context, id, userid int, coderole string) error {
 	switch coderole {
 	case "teacher":
-		resp := m.db.WithContext(ctx).Debug().Exec("DELETE exams FROM exams JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id JOIN teachers AS t ON t.id_teacher = ts.id_teachers WHERE t.user_id = ? AND id_exam = ?", userid, id)
+		resp := m.db.WithContext(ctx).Exec("DELETE exams FROM exams JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id JOIN teachers AS t ON t.id_teacher = ts.id_teachers WHERE t.user_id = ? AND id_exam = ?", userid, id)
 		if resp.Error != nil  {
 			return resp.Error
 		}
@@ -144,12 +144,12 @@ func (r *MysqlStruct) CheckRoleforCreateOrUpdate(ctx context.Context, role strin
 	query := r.db.WithContext(ctx).Model(&entity.TeacherSubjects{})
 	switch role {
 	case "teacher":
-		if err := query.Debug().Joins("JOIN teachers AS t ON t.id_teacher = teacher_subjects.id_teachers").Where("t.user_id = ? AND id_subjects = ?", user_id, subject_id).First(&model_teachersubject).Error; err != nil {
+		if err := query.Joins("JOIN teachers AS t ON t.id_teacher = teacher_subjects.id_teachers").Where("t.user_id = ? AND id_subjects = ?", user_id, subject_id).First(&model_teachersubject).Error; err != nil {
 			return 0, err
 		}
 		return model_teachersubject.IdTeacherSubject, nil
 	default:
-		if err := query.Debug().Where("id_teachers = ? AND id_subjects = ?", teacher_id, subject_id).First(&model_teachersubject).Error; err != nil {
+		if err := query.Where("id_teachers = ? AND id_subjects = ?", teacher_id, subject_id).First(&model_teachersubject).Error; err != nil {
 			return 0, err
 		}
 		return model_teachersubject.IdTeacherSubject, nil

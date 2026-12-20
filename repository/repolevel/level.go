@@ -29,7 +29,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, search, sort string, page, per
 	var count int64
 	order := fmt.Sprintf("created_at %s", sort)
 	offset := (page - 1) * perpage
-	if err := m.db.WithContext(ctx).Model(&entity.Levels{}).Debug().Where("level LIKE ?", "%"+search+"%").Count(&count).Order(order).Limit(perpage).Offset(offset).Find(&model_level).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Levels{}).Where("level LIKE ?", "%"+search+"%").Count(&count).Order(order).Limit(perpage).Offset(offset).Find(&model_level).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -37,7 +37,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, search, sort string, page, per
 }
 
 func (m *MysqlStruct) Create(ctx context.Context, data *entity.Levels) error {
-	if err := m.db.WithContext(ctx).Model(&entity.Levels{}).Debug().Create(data).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Levels{}).Create(data).Error; err != nil {
 		return err
 	}
 	return nil
@@ -45,7 +45,7 @@ func (m *MysqlStruct) Create(ctx context.Context, data *entity.Levels) error {
 
 func (m *MysqlStruct) Show(ctx context.Context, id int) (*entity.Levels, error) {
 	var model_level entity.Levels
-	if err := m.db.WithContext(ctx).Model(&entity.Levels{}).Debug().Where("id_level = ?", id).First(&model_level).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Levels{}).Where("id_level = ?", id).First(&model_level).Error; err != nil {
 		return nil, err
 	}
 	return &model_level, nil

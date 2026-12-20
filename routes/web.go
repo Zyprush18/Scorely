@@ -194,5 +194,8 @@ func RunApp(redisClient *redis.Client) {
 	adminMux.Handle("/api/exam/{id_exam}/examquestion/{id}", middleware.MiddlewareAuth(redisClient, http.HandlerFunc(handlerexamquest.Show), adm, tch))
 
 	fmt.Println("🚀 running on: http://localhost:8000")
-	http.ListenAndServe(":8000", adminMux)
+	if err := http.ListenAndServe(":8000", middleware.Security(adminMux)); err != nil {
+		initlog.Logfile(err.Error())
+		log.Fatalln(err)
+	}
 }

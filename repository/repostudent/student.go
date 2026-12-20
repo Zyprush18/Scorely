@@ -30,7 +30,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, Search, Sort string, Page, Per
 	order := fmt.Sprintf("created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Students{}).Preload("Class.Major").Preload("Class.Level").Debug().Where("nisn LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&findstudent).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Students{}).Preload("Class.Major").Preload("Class.Level").Where("nisn LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&findstudent).Error; err != nil {
 		return nil, 0, err
 	}
 

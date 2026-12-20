@@ -30,7 +30,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, search, sort string, page, per
 	order := fmt.Sprintf("created_at %s", sort)
 	offset := (page - 1) * perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Preload("Level").Preload("Major").Debug().Where("name LIKE ?", "%"+search+"%").Count(&count).Order(order).Limit(perpage).Offset(offset).Find(&findclass).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Preload("Level").Preload("Major").Where("name LIKE ?", "%"+search+"%").Count(&count).Order(order).Limit(perpage).Offset(offset).Find(&findclass).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -38,7 +38,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, search, sort string, page, per
 }
 
 func (m *MysqlStruct) Create(ctx context.Context, data *entity.Class) error {
-	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Debug().Create(data).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Create(data).Error; err != nil {
 		return err
 	}
 	return nil
@@ -46,14 +46,14 @@ func (m *MysqlStruct) Create(ctx context.Context, data *entity.Class) error {
 
 func (m *MysqlStruct) Show(ctx context.Context, id int) (*entity.Class, error) {
 	var find_class entity.Class
-	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Preload("Level").Preload("Major").Debug().Where("id_class = ?", id).First(&find_class).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Class{}).Preload("Level").Preload("Major").Where("id_class = ?", id).First(&find_class).Error; err != nil {
 		return nil, err
 	}
 	return &find_class, nil
 }
 
 func (m *MysqlStruct) Update(ctx context.Context, id int, data *entity.Class) error {
-	result := m.db.WithContext(ctx).Model(&entity.Class{}).Debug().Where("id_class = ?", id).Updates(data)
+	result := m.db.WithContext(ctx).Model(&entity.Class{}).Where("id_class = ?", id).Updates(data)
 
 	if result.Error != nil {
 		return result.Error
@@ -67,7 +67,7 @@ func (m *MysqlStruct) Update(ctx context.Context, id int, data *entity.Class) er
 }
 
 func (m *MysqlStruct) Delete(ctx context.Context, id int) error {
-	result := m.db.WithContext(ctx).Model(&entity.Class{}).Debug().Delete(id)
+	result := m.db.WithContext(ctx).Model(&entity.Class{}).Delete(id)
 	if result.Error != nil {
 		return result.Error
 	}

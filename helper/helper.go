@@ -28,6 +28,7 @@ const (
 	Forbidden          int= http.StatusForbidden
 	UnprocessbleEntity int= http.StatusUnprocessableEntity
 	Unauthorized       int= http.StatusUnauthorized
+	TooManyRequests    int= http.StatusTooManyRequests
 	MethodNotAllowed   int= http.StatusMethodNotAllowed
 	Timeout			   int= http.StatusRequestTimeout
 	Cancel 			   int= http.StatusServiceUnavailable
@@ -68,7 +69,6 @@ type Pag struct {
 	Next      string `json:"next"`
 }
 
-// createdat and updatedat struct
 type Models struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at,omitempty" gorm:"default:null"`
@@ -86,7 +86,6 @@ func NewLogger(pathfile string) Loggers {
 	return Logger{path: pathfile}
 }
 
-// added log
 func (l Logger) Logfile(logs string) {
 	file, err := os.OpenFile(l.path, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0644)
 	if err != nil {
@@ -104,7 +103,6 @@ func (l Logger) Logfile(logs string) {
 func ValidateForm(data interface{}) error {
 	validate := validator.New()
 
-	// ambil field berdasarkan format json
 	validate.RegisterTagNameFunc(func(field reflect.StructField) string {
 		name := strings.Split(field.Tag.Get("json"), ",")[0]
 		if name == "-" {
@@ -185,9 +183,12 @@ func HashingPassword(password string) string {
 	return string(passhash)
 }
 
+var ErrInvalidPassword = errors.New("invalid_pw")
+var ErrTooManyAttempts = errors.New("too_many_attempts")
+
 func DecryptPassword(passhash, passreq string) error {
 	if err := bcrypt.CompareHashAndPassword([]byte(passhash), []byte(passreq)); err != nil {
-		return errors.New("invalid_pw")
+		return ErrInvalidPassword
 	}
 
 	return nil

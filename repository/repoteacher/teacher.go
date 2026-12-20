@@ -30,7 +30,7 @@ func (m *StructMysql) GetAll(ctx context.Context, Search, Sort string, Page, Per
 	order := fmt.Sprintf("created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Teachers{}).Preload("Subject").Debug().Where("nip LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&finddata).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Teachers{}).Preload("Subject").Where("nip LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&finddata).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -38,7 +38,7 @@ func (m *StructMysql) GetAll(ctx context.Context, Search, Sort string, Page, Per
 }
 
 func (m *StructMysql) Create(ctx context.Context, data *entity.Teachers) error {
-	if err := m.db.WithContext(ctx).Model(&entity.Teachers{}).Debug().Create(data).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Teachers{}).Create(data).Error; err != nil {
 		return err
 	}
 	return nil
@@ -54,11 +54,11 @@ func (m *StructMysql) Show(ctx context.Context, id int) (*entity.Teachers, error
 func (m *StructMysql) Update(ctx context.Context, id int, data *entity.Teachers) error {
 	return m.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var teachermodel entity.Teachers
-		if err := tx.Model(&teachermodel).Debug().Where("id_teacher = ?", id).First(&teachermodel).Error; err != nil {
+		if err := tx.Model(&teachermodel).Where("id_teacher = ?", id).First(&teachermodel).Error; err != nil {
 			return err
 		}
 
-		result := tx.Model(&entity.Teachers{}).Debug().Where("id_teacher = ?", id).Updates(data)
+		result := tx.Model(&entity.Teachers{}).Where("id_teacher = ?", id).Updates(data)
 		if result.Error != nil {
 			return result.Error
 		}

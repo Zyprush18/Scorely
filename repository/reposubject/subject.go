@@ -30,7 +30,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, Search, Sort string, Page, Per
 	order := fmt.Sprintf("created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Subjects{}).Debug().Where("name_subject LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&subjectmodel).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Subjects{}).Where("name_subject LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&subjectmodel).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -38,7 +38,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, Search, Sort string, Page, Per
 }
 
 func (m *MysqlStruct) Create(ctx context.Context, data *entity.Subjects) error {
-	if err := m.db.WithContext(ctx).Table("subjects").Debug().Create(data).Error; err != nil {
+	if err := m.db.WithContext(ctx).Table("subjects").Create(data).Error; err != nil {
 		return err
 	}
 	return nil
@@ -47,7 +47,7 @@ func (m *MysqlStruct) Create(ctx context.Context, data *entity.Subjects) error {
 func (m *MysqlStruct) Show(ctx context.Context, id int) (*entity.Subjects, error) {
 	var finddata entity.Subjects
 
-	if err := m.db.WithContext(ctx).Model(&entity.Subjects{}).Debug().Where("id_subject = ?", id).First(&finddata).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Subjects{}).Where("id_subject = ?", id).First(&finddata).Error; err != nil {
 		return nil, err
 	}
 
@@ -55,7 +55,7 @@ func (m *MysqlStruct) Show(ctx context.Context, id int) (*entity.Subjects, error
 }
 
 func (m *MysqlStruct) Update(ctx context.Context, id int, data *entity.Subjects) error {
-	result := m.db.WithContext(ctx).Model(&entity.Subjects{}).Debug().Where("id_subject = ?", id).Updates(data)
+	result := m.db.WithContext(ctx).Model(&entity.Subjects{}).Where("id_subject = ?", id).Updates(data)
 	if result.Error != nil {
 		return result.Error
 	}
