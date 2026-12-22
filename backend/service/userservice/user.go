@@ -57,10 +57,19 @@ func (u *UserRepo) ShowUser(ctx context.Context, id int) (*response.Users, error
 	if err != nil {
 		return nil, err
 	}
+	roleName := ""
+	roleCode := ""
+	if ent.Role.IdRole != 0 {
+		roleName = ent.Role.NameRole
+		roleCode = ent.Role.CodeRole
+	}
+
 	return &response.Users{
 		IdUser:   ent.IdUser,
 		Email:    ent.Email,
 		RoleId:   ent.RoleId,
+		RoleName: roleName,
+		RoleCode: roleCode,
 		Model: helper.Models{
 			CreatedAt: ent.Model.CreatedAt,
 			UpdatedAt: ent.Model.UpdatedAt,
@@ -92,10 +101,18 @@ func (u *UserRepo) DeleteUser(ctx context.Context, id int) error {
 func parseUserResponse(entities []entity.Users) []response.Users {
 	result := make([]response.Users, len(entities))
 	for i, v := range entities {
+		roleName := ""
+		roleCode := ""
+		if v.Role.IdRole != 0 {
+			roleName = v.Role.NameRole
+			roleCode = v.Role.CodeRole
+		}
 		result[i] = response.Users{
 			IdUser:   v.IdUser,
 			Email:    v.Email,
 			RoleId:   v.RoleId,
+			RoleName: roleName,
+			RoleCode: roleCode,
 			Model: helper.Models{
 				CreatedAt: v.Model.CreatedAt,
 				UpdatedAt: v.Model.UpdatedAt,

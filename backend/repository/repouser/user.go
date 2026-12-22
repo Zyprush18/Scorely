@@ -30,7 +30,7 @@ func (u *UserMysql) GetAll(ctx context.Context, search, sort string, page, perpa
 	order := fmt.Sprintf("created_at %s", sort)
 	offset := (page - 1) * perpage
 
-	if err := u.db.WithContext(ctx).Model(&entity.Users{}).Where("email LIKE ?", "%"+search+"%").Count(&count).Order(order).Limit(perpage).Offset(offset).Find(&modeluser).Error; err != nil {
+	if err := u.db.WithContext(ctx).Model(&entity.Users{}).Preload("Role").Where("email LIKE ?", "%"+search+"%").Count(&count).Order(order).Limit(perpage).Offset(offset).Find(&modeluser).Error; err != nil {
 		return nil, 0, err
 	}
 
