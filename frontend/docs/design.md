@@ -1,53 +1,40 @@
 # Design (UI/UX Blueprint)
 
-> Status: draft awal. **Konfirmasi sebelum implementasi UI halaman.**
+## Status
+Locked untuk implementasi awal (bisa diiterasi).
 
-## Arah Visual
-- Tone: clean, akademik-modern, percaya diri, anti "AI slop".
-- Mobile-first, desktop tetap lega.
-- Prioritas: kejelasan data ujian/nilai, aksi utama jelas.
+## Keputusan
+- Arah: **Clean akademik** (light, tenang, profesional).
+- Warna: netral hangat + aksen teal `#1f7a6b` (aksen tunggal).
+- Font: Plus Jakarta Sans (UI), numerik tabular untuk skor bila perlu.
+- Density/radius: lega, radius 12px, shadow rendah.
+- Layout: **Sidebar + topbar** (desktop), mobile drawer.
+- Komponen: **Bordered clean** (card flat bordered, modal centered, table minimal sticky header, form label-atas + inline error).
+- Motion: **Subtle & crisp**. Wajib stack **Lenis + GSAP(ScrollTrigger) + Motion**.
+- i18n: belum (Indonesia).
 
-## Token Awal (diusulkan)
-- Color: netral hangat + aksen teal/biru-hijau (1 aksen utama).
-- Surface: light default.
-- Typography: sans geometris/humanist untuk UI; angka/tabular untuk skor.
-- Radius: 10-14px; spacing 4/8/12/16/24/32.
-- Shadow: rendah, fungsional.
+## Interaksi (Wajib, tidak flat)
+- Button: hover lift + shadow halus, active press (`scale` kecil), focus ring jelas, loading/disabled.
+- Input/select/textarea: hover border, focus ring accent, error state jelas.
+- Card/link clickable: hover translate kecil + border/shadow berubah.
+- Row/menu item: hover background/shift halus.
+- Modal/drawer/toast: enter/exit animation.
+- Semua interaksi punya state: hover/focus/active/disabled/loading/empty/error/success.
 
-## Layout
-- Public: centered card/form.
-- App: top bar + sidebar (desktop) / bottom nav atau drawer (mobile).
-- Content: max-width 1200, card/table hybrid.
+## Motion Spec
+- Lenis: smooth scroll global, sinkron dengan ScrollTrigger.
+- GSAP: reveal section/card stagger (fade + y 16-24px), hero/heading stagger ringan, optional parallax sangat halus.
+- Motion: transisi route (`opacity+y`), micro-interaction press/hover, mount/unmount komponen overlay.
+- Durasi: 180-280ms micro, 450-600ms reveal. Easing: `cubic-bezier(.22,1,.36,1)`.
+- `prefers-reduced-motion: reduce`: matikan Lenis/parallax/stagger; transisi minimal/fade.
 
-## Komponen Kunci
-- Nav: top bar + mobile drawer.
-- Card: bordered flat (default), media/list-card sesuai konteks.
-- Modal: centered dialog; drawer untuk detail/filter mobile.
-- Table: minimal bordered, sticky header, horizontal scroll mobile.
-- Form: label atas, helper/error inline, tombol primary/secondary/ghost.
-- States: skeleton loading, empty state informatif, error retry, toast sukses/gagal.
+## Aksesibilitas
+- Kontras cukup, focus visible, keyboard penuh.
+- Target sentuh >= 44x44px, input font >= 16px.
+- Label/error/aria untuk form & dialog.
 
-## Motion (Wajib: Lenis + GSAP + Motion)
-### Global
-- Lenis: smooth scroll seluruh halaman scrollable.
-- Sinkron ScrollTrigger: `lenis.on('scroll', ScrollTrigger.update)` + ticker/raf.
-
-### Route/Page
-- Motion: transisi route fade + y(8-16px) / scale(0.98-1), 180-280ms.
-- Exit animation wajib untuk modal/drawer/toast/page.
-
-### Hero/Section (landing/dashboard)
-- GSAP: hero text stagger (line/word), CTA fade-up.
-- GSAP ScrollTrigger: reveal section (opacity 0->1, y 24->0), stagger list/card.
-- Parallax ringan background/shape; pin section seperlunya.
-
-### Interaksi
-- Motion: hover/tap button/card, focus ring, accordion/expand row.
-- Motion: form error shake halus, submit loading, skeleton->content crossfade.
-- Toast/banner: slide+fade.
-
-### Reduced Motion
-- Jika `prefers-reduced-motion: reduce`: nonaktifkan Lenis/parallax/stagger berat; pakai fade singkat/instan.
-
-## Checklist Sebelum Build UI
-Konfirmasi: palette final, font, layout nav, style card/modal/table, tone copy, kebutuhan bahasa/id-en.
+## Halaman Awal
+- Public: login, register.
+- Student: profil, list exam, detail/submit, result.
+- Teacher: exam CRUD, soal+opsi, hasil.
+- Admin: dashboard + master data CRUD.

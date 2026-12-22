@@ -63,7 +63,7 @@ func (m *MysqlStruct) ShowExam(ctx context.Context, examID, classID int) (*entit
 	var exam entity.Exams
 	q := m.db.WithContext(ctx).Model(&entity.Exams{}).
 		Preload("TeacherSubject.Subject").
-		Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("option ASC") }).
+		Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("`option` ASC") }).
 		Where("id_exam = ?", examID)
 	if classID > 0 {
 		q = q.Where("class_id = ?", classID)

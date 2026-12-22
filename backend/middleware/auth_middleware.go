@@ -30,13 +30,26 @@ func isBlacklisted(rdb *redis.Client, r *http.Request, tokenID string) bool {
 	return err == nil && blacklisted > 0
 }
 
+func normalizeRole(codeRole string) string {
+	switch strings.ToLower(strings.TrimSpace(codeRole)) {
+	case "adm", "admin", "administrator":
+		return "admin"
+	case "tch", "teacher":
+		return "teacher"
+	case "sdn", "student":
+		return "student"
+	default:
+		return strings.ToLower(strings.TrimSpace(codeRole))
+	}
+}
+
 func withAuthContext(r *http.Request, subject, codeRole, tokenID string) (*http.Request, error) {
 	id, err := strconv.Atoi(subject)
 	if err != nil {
 		return nil, err
 	}
 	ctx := context.WithValue(r.Context(), helper.KeyUserID, id)
-	ctx = context.WithValue(ctx, helper.KeyCodeRole, codeRole)
+	ctx = context.WithValue(ctx, helper.KeyCodeRole, normalizeRole(codeRole))
 	ctx = context.WithValue(ctx, helper.KeyTokenID, tokenID)
 	return r.WithContext(ctx), nil
 }
@@ -160,8 +173,9 @@ func MiddlewareAuth(rdb *redis.Client, next http.Handler, roles ...string) http.
 }
 
 func checkRole(coderole string, role ...string) bool {
+	current := normalizeRole(coderole)
 	for _, v := range role {
-		if coderole != "" && coderole == v {
+		if current != "" && current == normalizeRole(v) {
 			return true
 		}
 	}

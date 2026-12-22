@@ -117,8 +117,8 @@ func (h *HandlerAuth) Login(w http.ResponseWriter, r *http.Request) {
 
 	helper.ReturnResponse(w, helper.Messages{
 		Http_code: helper.Success,
-		Message: "Success Login",
-		Token: token,
+		Message:   "Success Login",
+		Data:      map[string]any{"token": token},
 	})
 }
 

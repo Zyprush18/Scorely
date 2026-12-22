@@ -54,7 +54,7 @@ func (m *MysqlStruct) GetAll(ctx context.Context, Search, Sort string, Page, Per
 	order := fmt.Sprintf("exams.created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("option ASC") }).Where("exams.name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&modelexam).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("`option` ASC") }).Where("exams.name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&modelexam).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -67,7 +67,7 @@ func (m *MysqlStruct) FindByidTeacher(ctx context.Context, Search, Sort string, 
 	order := fmt.Sprintf("exams.created_at %s", Sort)
 	offset := (Page - 1) * Perpage
 
-	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("option ASC") }).Joins("JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id").Joins("JOIN subjects AS s ON s.id_subject = ts.id_subjects").Joins("JOIN teachers AS t ON t.id_teacher = ts.id_teachers").Where("t.user_id = ?", id).Where("exams.name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&finddata).Error; err != nil {
+	if err := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("`option` ASC") }).Joins("JOIN teacher_subjects AS ts ON ts.id_teacher_subject = exams.teacher_subject_id").Joins("JOIN subjects AS s ON s.id_subject = ts.id_subjects").Joins("JOIN teachers AS t ON t.id_teacher = ts.id_teachers").Where("t.user_id = ?", id).Where("exams.name_exams LIKE ?", "%"+Search+"%").Count(&count).Order(order).Limit(Perpage).Offset(offset).Find(&finddata).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -80,7 +80,7 @@ func (m *MysqlStruct) Create(ctx context.Context, data *entity.Exams) error {
 
 func (m *MysqlStruct) Show(ctx context.Context, id, userid int, coderole string) (*entity.Exams, error) {
 	var modelexam entity.Exams
-	query := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("option ASC") })
+	query := m.db.WithContext(ctx).Model(&entity.Exams{}).Preload("TeacherSubject.Subject").Preload("ExamQuestion.OptionQuestion", func(db *gorm.DB) *gorm.DB { return db.Order("`option` ASC") })
 	switch coderole {
 	case "admin":
 		if err := query.Where("id_exam = ?", id).First(&modelexam).Error; err != nil {
